@@ -993,14 +993,21 @@ async function loadData() {
     const lbNotice = document.getElementById("lb-demo-notice");
 
     if (IS_ONLINE) {
+        lbNotice.style.display = "none";
+        if (navigator.onLine === false) {
+            modeBadge.textContent = "Offline • Bez připojení";
+            modeBadge.classList.remove("is-online");
+            renderAll();
+            return;
+        }
         modeBadge.textContent = currentUser ? "Online • Synchronizováno" : "Online • Nepřihlášen";
         modeBadge.classList.add("is-online");
-        lbNotice.style.display = "none";
         try {
             const [sRes, lbRes] = await Promise.all([
                 sb.rpc("get_public_spots", { p_player_id: currentUser ? currentUser.id : null }),
                 sb.rpc("get_leaderboard", { p_limit: 30 })
             ]);
+            if (sRes.error || lbRes.error) throw (sRes.error || lbRes.error);
             spots = Array.isArray(sRes.data) ? sRes.data : [];
             leaderboard = Array.isArray(lbRes.data) ? lbRes.data : [];
         } catch {
@@ -2315,6 +2322,20 @@ if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/service-worker.js").catch(() => {});
     });
 }
+
+window.addEventListener("offline", () => {
+    const modeBadge = document.getElementById("mode-badge");
+    if (modeBadge && IS_ONLINE) {
+        modeBadge.textContent = "Offline • Bez připojení";
+        modeBadge.classList.remove("is-online");
+    }
+});
+
+window.addEventListener("online", () => {
+    if (IS_ONLINE && !document.getElementById("game-shell").classList.contains("is-hidden")) {
+        loadData();
+    }
+});
 </script>
 
 </body>
