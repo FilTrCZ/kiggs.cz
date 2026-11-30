@@ -1481,6 +1481,19 @@ function resizeAvatarFile(file) {
     });
 }
 
+const DEFAULT_AVATAR_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">' +
+    '<rect width="128" height="128" rx="64" fill="#0e182a"/>' +
+    '<circle cx="64" cy="64" r="61" fill="none" stroke="#f2d32b" stroke-opacity="0.45" stroke-width="3"/>' +
+    '<g fill="#f2d32b">' +
+    '<ellipse cx="64" cy="79" rx="22" ry="17"/>' +
+    '<ellipse cx="40" cy="56" rx="8" ry="11" transform="rotate(-16 40 56)"/>' +
+    '<ellipse cx="55" cy="44" rx="8" ry="11" transform="rotate(-5 55 44)"/>' +
+    '<ellipse cx="73" cy="44" rx="8" ry="11" transform="rotate(5 73 44)"/>' +
+    '<ellipse cx="88" cy="56" rx="8" ry="11" transform="rotate(16 88 56)"/>' +
+    '</g></svg>'
+);
+
 /* Profile Modal (for logged-in user or local demo nick) */
 function openProfileModal() {
     stopQrScanner();
@@ -1514,7 +1527,7 @@ function openProfileModal() {
 
     let pendingAvatarData = null;
     let clearAvatarFlag = false;
-    const currentAvatar = (currentProfile && currentProfile.avatar_url) || "../images/app-icon-192.png";
+    const currentAvatar = (currentProfile && currentProfile.avatar_url) || DEFAULT_AVATAR_SVG;
 
     modalTitle.textContent = "Tvůj profil Paw Trail";
     modalDesc.textContent = `Přihlášen jako ${currentUser.email}. Fotka i přezdívka se zobrazují v žebříčku.`;
@@ -1555,7 +1568,7 @@ function openProfileModal() {
     document.getElementById("prof-clear-avatar").addEventListener("click", () => {
         pendingAvatarData = null;
         clearAvatarFlag = true;
-        previewImg.src = "../images/app-icon-192.png";
+        previewImg.src = DEFAULT_AVATAR_SVG;
         setModalStatus("Fotka bude odstraněna po uložení profilu.");
     });
 
