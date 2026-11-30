@@ -433,6 +433,59 @@ h2 { font-size: 1.08rem; }
     color: var(--accent);
 }
 
+.help-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(3, 8, 18, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+.help-backdrop.is-open { display: flex; }
+.help-modal {
+    width: 100%;
+    max-width: 620px;
+    max-height: 86dvh;
+    overflow-y: auto;
+    padding: 24px 22px;
+    border-radius: 22px;
+    background: #0c1629;
+    border: 1px solid var(--border-accent);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.help-card {
+    padding: 13px 15px;
+    border-radius: 14px;
+    background: rgba(6, 13, 24, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.help-card h3 {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 0.94rem;
+    color: var(--accent);
+}
+.help-card p, .help-card li {
+    font-size: 0.84rem;
+    color: rgba(226, 232, 240, 0.82);
+    line-height: 1.55;
+}
+.help-card ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
 @media (max-width: 760px) {
     .grid, .row2 { grid-template-columns: 1fr; }
 }
@@ -443,8 +496,9 @@ h2 { font-size: 1.08rem; }
 <main class="wrap">
     <div class="topbar">
         <a href="../index.html" class="pill">← Zpět na kiggs.cz</a>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <a href="index.html" class="pill">🗺️ Otevřít Paw Trail</a>
+            <button type="button" class="pill is-hidden" id="admin-help-btn" style="color:var(--accent);border-color:var(--border-accent);">❓ Nápověda</button>
             <button type="button" class="pill is-hidden" id="logout-btn">Odhlásit se</button>
         </div>
     </div>
@@ -689,6 +743,57 @@ h2 { font-size: 1.08rem; }
         </section>
     </div>
 </main>
+
+<!-- ADMIN HELP MODAL -->
+<div class="help-backdrop" id="help-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="help-modal">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <h2 id="help-title" style="font-size:1.25rem;">📖 Nápověda — Velín smečky</h2>
+            <button type="button" class="btn sm" id="help-close-top">✕ Zavřít</button>
+        </div>
+        <p class="sub">Stručný tahák pro správce Paw Trail (Kiggs × Pobar). Všichni přidaní admini mají stejná práva.</p>
+
+        <div class="help-card">
+            <h3>🚀 1. Zamčení a spuštění hry</h3>
+            <p>Horní přepínač ovládá tlačítko <strong>Paw Trail</strong> na hlavní stránce i přístup na <code>/lov/</code>. I když je hra zamčená pro veřejnost, <strong>přihlášení admini vidí náhled hry</strong> a mohou testovat rozhledny i QR kódy.</p>
+        </div>
+
+        <div class="help-card">
+            <h3>➕ 2. Přidání a ✏️ úprava rozhledny</h3>
+            <ul>
+                <li>Vyplň název, kraj/oblast, nadmořskou výšku, GPS (přímo na rozhledně funguje tlačítko <strong>Načíst moji aktuální GPS</strong>), nápovědu a tajný vzkaz.</li>
+                <li>Po uložení se vygeneruje unikátní QR kód a 12místný záložní kód — do databáze se ukládá jen jeho <strong>SHA-256 hash</strong>, zpětně ho nelze zobrazit.</li>
+                <li>Při kliknutí na <strong>✏️ Upravit</strong> u existující rozhledny zůstane <strong>stávající nalepený QR kód platný</strong>. Nový kód se vygeneruje jen tehdy, když zaškrtneš <em>Vygenerovat nový QR kód</em> (např. po stržení nálepky).</li>
+            </ul>
+        </div>
+
+        <div class="help-card">
+            <h3>🖨️ 3. Tisk QR štítků na domácí laserovce (A4)</h3>
+            <ul>
+                <li>Po vygenerování rozhledny klikni na <strong>➕ Do A4 tisku</strong> (můžeš nasbírat víc rozhleden najednou) a pak na <strong>🖨️ A4 arch</strong>.</li>
+                <li>V tiskovém okně zvol velikost štítku (<strong>35 × 35 mm</strong> pro 60×72 mm nálepku), nech zapnutý tisk záložního 12místného kódu a klikni v mini-mřížce na <strong>startovní políčko</strong>, aby se netisklo na už použitá místa.</li>
+                <li>V dialogu tiskárny nastav <strong>Měřítko: 100 % (Skutečná velikost)</strong> a po tisku klikni na <strong>✓ Po tisku posunout start</strong>.</li>
+            </ul>
+        </div>
+
+        <div class="help-card">
+            <h3>👥 4. Správa uživatelů &amp; admin práv</h3>
+            <ul>
+                <li><strong>🏅 + Rozhledna</strong> předvybere hráče v panelu ručního započítání níže.</li>
+                <li><strong>✏️ Přezdívka</strong> / <strong>🖼️ Smazat foto</strong> upraví nebo promaže nevhodný profil (změna se hned propíše do žebříčku).</li>
+                <li><strong>🔑 Reset hesla</strong> odešle hráči na jeho e-mail jednorázový bezpečný odkaz pro nastavení nového hesla.</li>
+                <li><strong>🛡️ + Admin / Odebrat admina</strong> uděluje či odebírá přístup do Velína (sám sobě práva odebrat nemůžeš). Dole jde přidat admin e-mail i předem před prvním přihlášením.</li>
+            </ul>
+        </div>
+
+        <div class="help-card">
+            <h3>🏅 5. Ruční započítání zdolání &amp; mazání nálezů</h3>
+            <p>Když byla nálepka stržená nebo nešel signál a hráč poslal fotku z rozhledny, můžeš mu ji připsat ručně (včetně volby <em>Ověřeno GPS</em> a <em>FTF</em>). Kdyby ses překlikl, záznam hned najdeš dole v <strong>Posledních nálezech</strong> a jedním klikem ho smažeš.</p>
+        </div>
+
+        <button type="button" class="btn primary" id="help-close-bottom">Rozumím, zavřít nápovědu</button>
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
@@ -1181,11 +1286,14 @@ function showAdminView() {
     document.getElementById("login-view").classList.add("is-hidden");
     document.getElementById("admin-view").classList.remove("is-hidden");
     document.getElementById("logout-btn").classList.remove("is-hidden");
+    document.getElementById("admin-help-btn").classList.remove("is-hidden");
 }
 
 function showLoginView() {
     document.getElementById("admin-view").classList.add("is-hidden");
     document.getElementById("logout-btn").classList.add("is-hidden");
+    document.getElementById("admin-help-btn").classList.add("is-hidden");
+    document.getElementById("help-backdrop").classList.remove("is-open");
     document.getElementById("login-view").classList.remove("is-hidden");
 }
 
@@ -1397,6 +1505,13 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
     if (sb) await sb.auth.signOut();
     showLoginView();
 });
+
+const helpBackdrop = document.getElementById("help-backdrop");
+document.getElementById("admin-help-btn").addEventListener("click", () => helpBackdrop.classList.add("is-open"));
+document.getElementById("help-close-top").addEventListener("click", () => helpBackdrop.classList.remove("is-open"));
+document.getElementById("help-close-bottom").addEventListener("click", () => helpBackdrop.classList.remove("is-open"));
+helpBackdrop.addEventListener("click", (e) => { if (e.target === helpBackdrop) helpBackdrop.classList.remove("is-open"); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") helpBackdrop.classList.remove("is-open"); });
 
 document.getElementById("toggle-trail-btn").addEventListener("click", async () => {
     const next = !trailEnabled;
