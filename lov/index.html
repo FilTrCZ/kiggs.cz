@@ -999,7 +999,7 @@ function clearReconnectTimer() {
 }
 
 function scheduleReconnect() {
-    if (!IS_ONLINE || navigator.onLine === false) return;
+    if (!IS_ONLINE) return;
     if (document.getElementById("game-shell").classList.contains("is-hidden")) return;
     clearReconnectTimer();
     const delays = [1500, 3000, 5000, 8000, 12000];
@@ -1007,7 +1007,7 @@ function scheduleReconnect() {
     const delay = delays[reconnectAttempt++];
     reconnectTimer = setTimeout(() => {
         reconnectTimer = null;
-        if (navigator.onLine !== false) loadData();
+        loadData();
     }, delay);
 }
 
@@ -1017,28 +1017,31 @@ async function loadData() {
 
     if (IS_ONLINE) {
         lbNotice.style.display = "none";
-        if (navigator.onLine === false) {
-            clearReconnectTimer();
-            modeBadge.textContent = "Offline • Bez připojení";
-            modeBadge.classList.remove("is-online");
-            renderAll();
-            return;
-        }
         modeBadge.textContent = "Připojuji se…";
         try {
             const [sRes, lbRes] = await Promise.all([
                 sb.rpc("get_public_spots", { p_player_id: currentUser ? currentUser.id : null }),
                 sb.rpc("get_leaderboard", { p_limit: 30 })
             ]);
-            if (sRes.error || lbRes.error) throw (sRes.error || lbRes.error);
+            if (sRes.error || lbRes.error) {
+                const rpcErr = sRes.error || lbRes.error;
+                const msg = (rpcErr && rpcErr.message) || "Chyba serveru";
+                console.warn("[PawTrail RPC error]", { spotsErr: sRes.error, lbErr: lbRes.error });
+                throw new Error(msg);
+            }
             clearReconnectTimer();
             reconnectAttempt = 0;
             spots = Array.isArray(sRes.data) ? sRes.data : [];
             leaderboard = Array.isArray(lbRes.data) ? lbRes.data : [];
             modeBadge.textContent = currentUser ? "Online • Synchronizováno" : "Online • Nepřihlášen";
+            modeBadge.title = "Připojeno k serveru — klikni pro obnovení";
             modeBadge.classList.add("is-online");
-        } catch {
-            modeBadge.textContent = "Offline / Chyba připojení";
+        } catch (err) {
+            const errMsg = (err && err.message) || "";
+            console.warn("[PawTrail loadData]", err);
+            const isNetErr = navigator.onLine === false || /fetch|network|offline|timeout/i.test(errMsg);
+            modeBadge.textContent = isNetErr ? "Offline • Bez připojení" : "Chyba synchronizace";
+            modeBadge.title = errMsg ? `Důvod: ${errMsg} (klikni pro opakování)` : "Klikni pro kontrolu připojení";
             modeBadge.classList.remove("is-online");
             scheduleReconnect();
         }
@@ -2364,16 +2367,17 @@ window.addEventListener("online", () => {
     if (IS_ONLINE && !document.getElementById("game-shell").classList.contains("is-hidden")) {
         reconnectAttempt = 0;
         clearReconnectTimer();
-        reconnectTimer = setTimeout(() => {
+        reconnectTimer = setTimeout(async () => {
             reconnectTimer = null;
-            loadData();
+            try { await syncOnlineSession(); } catch {}
+            await loadData();
         }, 700);
     }
 });
 
 document.addEventListener("visibilitychange", () => {
     const modeBadge = document.getElementById("mode-badge");
-    if (document.visibilityState === "visible" && IS_ONLINE && modeBadge && !modeBadge.classList.contains("is-online") && navigator.onLine !== false) {
+    if (document.visibilityState === "visible" && IS_ONLINE && modeBadge && !modeBadge.classList.contains("is-online")) {
         reconnectAttempt = 0;
         loadData();
     }
@@ -2383,10 +2387,11 @@ const modeBadgeEl = document.getElementById("mode-badge");
 if (modeBadgeEl) {
     modeBadgeEl.style.cursor = "pointer";
     modeBadgeEl.title = "Klikni pro kontrolu připojení";
-    modeBadgeEl.addEventListener("click", () => {
+    modeBadgeEl.addEventListener("click", async () => {
         if (IS_ONLINE) {
             reconnectAttempt = 0;
-            loadData();
+            try { await syncOnlineSession(); } catch {}
+            await loadData();
         }
     });
 }
