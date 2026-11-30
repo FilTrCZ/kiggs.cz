@@ -573,8 +573,39 @@ body {
 .status-msg.is-ok { background: var(--green-soft); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.35); }
 .status-msg.is-warn { background: rgba(242, 211, 43, 0.12); color: #fde68a; border: 1px solid rgba(242, 211, 43, 0.32); }
 
-.qr-video { width: 100%; border-radius: 14px; background: #000; display: none; max-height: 240px; object-fit: cover; }
-.qr-video.is-active { display: block; }
+.qr-scanner-wrap {
+    position: relative; width: 100%; border-radius: 14px; overflow: hidden;
+    background: #000; display: none; border: 1px solid var(--border-accent);
+}
+.qr-scanner-wrap.is-active { display: block; }
+.qr-video { width: 100%; display: block; max-height: 260px; object-fit: cover; background: #000; }
+.qr-reticle {
+    position: absolute; top: 50%; left: 50%; width: 150px; height: 150px;
+    transform: translate(-50%, -50%); border: 2px solid rgba(242, 211, 43, 0.85);
+    border-radius: 16px; box-shadow: 0 0 0 999px rgba(6, 13, 24, 0.35);
+    pointer-events: none;
+}
+.manual-details {
+    border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(6, 13, 24, 0.48); overflow: hidden;
+}
+.manual-details summary {
+    list-style: none; cursor: pointer; padding: 11px 14px;
+    font-size: 0.84rem; font-weight: 600; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between;
+    user-select: none; -webkit-user-select: none;
+}
+.manual-details summary::-webkit-details-marker { display: none; }
+.manual-details[open] summary { color: var(--text); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.manual-inner { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.scanned-code-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 9px 14px; border-radius: 12px;
+    background: rgba(242, 211, 43, 0.10); border: 1px solid rgba(242, 211, 43, 0.35);
+    color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92rem; font-weight: 700; letter-spacing: 0.08em;
+}
+.scan-tip { font-size: 0.8rem; color: var(--muted); text-align: center; line-height: 1.45; }
 
 .demo-codes { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
 .demo-chip {
@@ -690,7 +721,7 @@ body {
                 <img class="user-avatar-sm" id="account-avatar" referrerpolicy="no-referrer" alt="">
                 <span id="account-label">🔑 Přihlásit / Registrace</span>
             </button>
-            <button type="button" class="pill-btn primary" id="open-scan-btn">📷 Naskenovat / Zadat kód</button>
+            <button type="button" class="pill-btn primary" id="open-scan-btn">📷 Skenovat QR</button>
         </div>
     </div>
 
@@ -817,7 +848,10 @@ body {
         <h2 id="modal-title">Paw Trail</h2>
         <p id="modal-desc"></p>
 
-        <video class="qr-video" id="qr-video" playsinline muted></video>
+        <div class="qr-scanner-wrap" id="qr-scanner-wrap">
+            <video class="qr-video" id="qr-video" playsinline muted></video>
+            <div class="qr-reticle" aria-hidden="true"></div>
+        </div>
         <div id="modal-body" style="display:flex;flex-direction:column;gap:12px;"></div>
         <div class="status-msg" id="modal-status"></div>
         <div class="modal-actions" id="modal-actions"></div>
@@ -826,6 +860,7 @@ body {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="config.js"></script>
 <script>
 const CFG = window.KIGGS_LOV_CONFIG || { DEMO_SPOTS: [], GPS_RADIUS_METERS: 300 };
@@ -1257,7 +1292,8 @@ function stopQrScanner() {
     if (qrScanLoop) cancelAnimationFrame(qrScanLoop);
     qrScanLoop = null;
     if (qrStream) { qrStream.getTracks().forEach((t) => t.stop()); qrStream = null; }
-    qrVideo.classList.remove("is-active");
+    const wrap = document.getElementById("qr-scanner-wrap");
+    if (wrap) wrap.classList.remove("is-active");
     qrVideo.srcObject = null;
 }
 
@@ -1607,41 +1643,86 @@ function openProfileModal() {
     backdrop.classList.add("is-open");
 }
 
-/* Camera QR Scanner */
-async function startCameraQr(codeInputEl) {
-    if (!("BarcodeDetector" in window)) {
-        setModalStatus("Tvůj prohlížeč nepodporuje přímou čtečku QR — naskenuj nálepku foťákem v mobilu nebo zadej kód ručně.", "error");
+/* Camera QR Scanner (supports native BarcodeDetector + jsQR fallback for iPhone Safari / Firefox) */
+function formatDisplayCode(code) {
+    const c = String(code || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (c.length === 12) return `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}`;
+    return String(code || "").trim();
+}
+
+async function startCameraQr(onCodeFound, toggleBtn) {
+    if (qrStream) {
+        stopQrScanner();
+        if (toggleBtn) toggleBtn.textContent = "📷 Spustit QR čtečku";
+        setModalStatus("");
         return;
     }
+    const hasNative = "BarcodeDetector" in window;
+    const hasJsQr = typeof window.jsQR === "function";
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setModalStatus("Prohlížeč nemá přístup ke kameře — naskenuj QR běžným foťákem telefonu nebo zadej kód ručně níže.", "error");
+        return;
+    }
+    if (!hasNative && !hasJsQr) {
+        setModalStatus("Čtečka QR se nenačetla — naskenuj QR foťákem telefonu nebo zadej kód ručně níže.", "error");
+        return;
+    }
+
     try {
-        const detector = new BarcodeDetector({ formats: ["qr_code"] });
-        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const detector = hasNative ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
+        const scanCanvas = hasJsQr ? document.createElement("canvas") : null;
+        const scanCtx = scanCanvas ? scanCanvas.getContext("2d", { willReadFrequently: true }) : null;
+
+        setModalStatus("Spouštím kameru…");
+        qrStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } }
+        });
         qrVideo.srcObject = qrStream;
         await qrVideo.play();
-        qrVideo.classList.add("is-active");
-        setModalStatus("Namiř kameru na QR kód nálepky…");
+        const wrap = document.getElementById("qr-scanner-wrap");
+        if (wrap) wrap.classList.add("is-active");
+        if (toggleBtn) toggleBtn.textContent = "⏹ Zastavit kameru";
+        setModalStatus("Namiř kameru na QR kód nálepky Paw Trail…");
 
-        const scan = async () => {
+        let lastScanTs = 0;
+        const scan = async (ts) => {
             if (!qrStream) return;
-            try {
-                const codes = await detector.detect(qrVideo);
-                if (codes.length > 0) {
-                    let extracted = codes[0].rawValue || "";
-                    try {
-                        const u = new URL(extracted);
-                        if (u.searchParams.get("k")) extracted = u.searchParams.get("k");
-                    } catch {}
-                    stopQrScanner();
-                    if (codeInputEl) codeInputEl.value = extracted;
-                    setModalStatus("QR kód načten! Klikni na odemčení.", "ok");
-                    return;
+            if (ts - lastScanTs >= 120 && qrVideo.readyState >= 2 && qrVideo.videoWidth > 0) {
+                lastScanTs = ts;
+                let rawValue = "";
+                try {
+                    if (detector) {
+                        const codes = await detector.detect(qrVideo);
+                        if (codes.length > 0) rawValue = codes[0].rawValue || "";
+                    } else if (scanCanvas && scanCtx) {
+                        const maxW = 540;
+                        const scale = Math.min(1, maxW / qrVideo.videoWidth);
+                        scanCanvas.width = Math.round(qrVideo.videoWidth * scale);
+                        scanCanvas.height = Math.round(qrVideo.videoHeight * scale);
+                        scanCtx.drawImage(qrVideo, 0, 0, scanCanvas.width, scanCanvas.height);
+                        const imgData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+                        const found = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+                        if (found && found.data) rawValue = found.data;
+                    }
+                } catch {}
+
+                if (rawValue) {
+                    const clean = normalizeClaimCode(rawValue);
+                    if (clean) {
+                        if (navigator.vibrate) navigator.vibrate(25);
+                        stopQrScanner();
+                        if (typeof onCodeFound === "function") onCodeFound(clean);
+                        return;
+                    }
                 }
-            } catch {}
+            }
             qrScanLoop = requestAnimationFrame(scan);
         };
         qrScanLoop = requestAnimationFrame(scan);
     } catch {
-        setModalStatus("Nepodařilo se zapnout kameru. Naskenuj QR kód přímo foťákem telefonu.", "error");
+        stopQrScanner();
+        if (toggleBtn) toggleBtn.textContent = "📷 Spustit QR čtečku";
+        setModalStatus("Přístup ke kameře byl zamítnut nebo není dostupný. Naskenuj QR běžným foťákem telefonu, nebo zadej kód ručně níže.", "error");
     }
 }
 
@@ -2039,40 +2120,61 @@ function openClaimModal(prefilledCode) {
     const activeName = IS_ONLINE ? (currentProfile ? currentProfile.nickname : "tvůj účet") : (localNick || "Stopař (demo)");
 
     if (prefilledCode) {
-        modalTitle.textContent = "🐾 Nálepka nalezena!";
+        modalTitle.textContent = "🐾 QR nálepka načtena!";
         modalDesc.textContent = `Zapisuji na účet „${activeName}“. Chceš ověřit polohu přes GPS pro zlatý odznak?`;
-        modalBody.innerHTML = "";
-    } else {
-        modalTitle.textContent = "Odemknout rozhlednu";
-        modalDesc.textContent = `Přihlášen jako „${activeName}“. Nejsnadnější je naskenovat QR nálepku foťákem telefonu — nebo sem opiš 12místný kód zpod QR (případně vlož celý QR odkaz).`;
-        modalBody.innerHTML = `
-            <div class="field">
-                <label for="claim-code">Záložní kód z nálepky (nebo QR odkaz)</label>
-                <input id="claim-code" type="text" maxlength="160" placeholder="např. K7M4-X9P2-R8TQ" autocomplete="off">
-            </div>
-            ${!IS_ONLINE ? `<div class="demo-codes">
-                <button type="button" class="demo-chip" data-demo="kiggs-babi-demo1">Demo: Babí lom</button>
-                <button type="button" class="demo-chip" data-demo="kiggs-holedna-demo2">Demo: Holedná</button>
-            </div>` : ""}
+        modalBody.innerHTML = `<div class="scanned-code-pill">🔑 ${escapeHtml(formatDisplayCode(prefilledCode))}</div>`;
+        modalActions.innerHTML = `
+            <button type="button" class="pill-btn primary" id="btn-claim-gps">📍 Odemknout + Ověřit GPS</button>
+            <button type="button" class="pill-btn" id="btn-claim-plain">Odemknout bez GPS</button>
+            <button type="button" class="pill-btn" id="btn-close-modal" style="opacity:.7">Zavřít</button>
         `;
-        modalBody.querySelectorAll(".demo-chip").forEach((c) => {
-            c.addEventListener("click", () => { document.getElementById("claim-code").value = c.dataset.demo; });
-        });
+        document.getElementById("btn-claim-gps").addEventListener("click", () => performClaim(prefilledCode, true));
+        document.getElementById("btn-claim-plain").addEventListener("click", () => performClaim(prefilledCode, false));
+        document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+        backdrop.classList.add("is-open");
+        return;
     }
 
-    const hasQrDetector = "BarcodeDetector" in window;
+    modalTitle.textContent = "📷 Naskenuj QR nálepku";
+    modalDesc.textContent = `Přihlášen jako „${activeName}“. Namiř kameru na QR kód nálepky Paw Trail — nebo zadej 12místný kód zpod QR ručně.`;
+    modalBody.innerHTML = `
+        <button type="button" class="pill-btn primary" id="btn-open-cam" style="padding:13px 16px;font-size:0.94rem;">📷 Spustit QR čtečku</button>
+        <div class="scan-tip">💡 Tip: Nálepku můžeš naskenovat i přímo běžným foťákem v telefonu.</div>
+        <details class="manual-details" id="manual-code-details"${!IS_ONLINE ? " open" : ""}>
+            <summary>
+                <span>⌨️ Zadat kód z nálepky ručně</span>
+                <span aria-hidden="true">▾</span>
+            </summary>
+            <div class="manual-inner">
+                <div class="field">
+                    <label for="claim-code">Záložní kód zpod QR (nebo celý odkaz)</label>
+                    <input id="claim-code" type="text" maxlength="160" placeholder="např. K7M4-X9P2-R8TQ" autocomplete="off">
+                </div>
+                ${!IS_ONLINE ? `<div class="demo-codes">
+                    <button type="button" class="demo-chip" data-demo="kiggs-babi-demo1">Demo: Babí lom</button>
+                    <button type="button" class="demo-chip" data-demo="kiggs-holedna-demo2">Demo: Holedná</button>
+                </div>` : ""}
+                <button type="button" class="pill-btn primary" id="btn-claim-gps">📍 Odemknout + Ověřit GPS</button>
+                <button type="button" class="pill-btn" id="btn-claim-plain">Odemknout bez GPS</button>
+            </div>
+        </details>
+    `;
     modalActions.innerHTML = `
-        <button type="button" class="pill-btn primary" id="btn-claim-gps">📍 Odemknout + Ověřit GPS</button>
-        <button type="button" class="pill-btn" id="btn-claim-plain">Odemknout bez GPS</button>
-        ${!prefilledCode && hasQrDetector ? `<button type="button" class="pill-btn" id="btn-open-cam">📷 Skenovat QR kamerou</button>` : ""}
-        <button type="button" class="pill-btn" id="btn-close-modal" style="opacity:.7">Zavřít</button>
+        <button type="button" class="pill-btn" id="btn-close-modal" style="opacity:.75">Zavřít</button>
     `;
 
-    const getCode = () => prefilledCode || (document.getElementById("claim-code") ? document.getElementById("claim-code").value : "");
-    document.getElementById("btn-claim-gps").addEventListener("click", () => performClaim(getCode(), true));
-    document.getElementById("btn-claim-plain").addEventListener("click", () => performClaim(getCode(), false));
+    modalBody.querySelectorAll(".demo-chip").forEach((c) => {
+        c.addEventListener("click", () => { document.getElementById("claim-code").value = c.dataset.demo; });
+    });
+
     const camBtn = document.getElementById("btn-open-cam");
-    if (camBtn) camBtn.addEventListener("click", () => startCameraQr(document.getElementById("claim-code")));
+    camBtn.addEventListener("click", () => {
+        startCameraQr((scanned) => openClaimModal(scanned), camBtn);
+    });
+
+    const getManualCode = () => (document.getElementById("claim-code") ? document.getElementById("claim-code").value : "");
+    document.getElementById("btn-claim-gps").addEventListener("click", () => performClaim(getManualCode(), true));
+    document.getElementById("btn-claim-plain").addEventListener("click", () => performClaim(getManualCode(), false));
     document.getElementById("btn-close-modal").addEventListener("click", closeModal);
 
     backdrop.classList.add("is-open");
