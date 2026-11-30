@@ -988,6 +988,29 @@ function updateAccountButton() {
     }
 }
 
+let reconnectTimer = null;
+let reconnectAttempt = 0;
+
+function clearReconnectTimer() {
+    if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+    }
+}
+
+function scheduleReconnect() {
+    if (!IS_ONLINE || navigator.onLine === false) return;
+    if (document.getElementById("game-shell").classList.contains("is-hidden")) return;
+    clearReconnectTimer();
+    const delays = [1500, 3000, 5000, 8000, 12000];
+    if (reconnectAttempt >= delays.length) return;
+    const delay = delays[reconnectAttempt++];
+    reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        if (navigator.onLine !== false) loadData();
+    }, delay);
+}
+
 async function loadData() {
     const modeBadge = document.getElementById("mode-badge");
     const lbNotice = document.getElementById("lb-demo-notice");
@@ -995,24 +1018,29 @@ async function loadData() {
     if (IS_ONLINE) {
         lbNotice.style.display = "none";
         if (navigator.onLine === false) {
+            clearReconnectTimer();
             modeBadge.textContent = "Offline • Bez připojení";
             modeBadge.classList.remove("is-online");
             renderAll();
             return;
         }
-        modeBadge.textContent = currentUser ? "Online • Synchronizováno" : "Online • Nepřihlášen";
-        modeBadge.classList.add("is-online");
+        modeBadge.textContent = "Připojuji se…";
         try {
             const [sRes, lbRes] = await Promise.all([
                 sb.rpc("get_public_spots", { p_player_id: currentUser ? currentUser.id : null }),
                 sb.rpc("get_leaderboard", { p_limit: 30 })
             ]);
             if (sRes.error || lbRes.error) throw (sRes.error || lbRes.error);
+            clearReconnectTimer();
+            reconnectAttempt = 0;
             spots = Array.isArray(sRes.data) ? sRes.data : [];
             leaderboard = Array.isArray(lbRes.data) ? lbRes.data : [];
+            modeBadge.textContent = currentUser ? "Online • Synchronizováno" : "Online • Nepřihlášen";
+            modeBadge.classList.add("is-online");
         } catch {
             modeBadge.textContent = "Offline / Chyba připojení";
             modeBadge.classList.remove("is-online");
+            scheduleReconnect();
         }
     } else {
         modeBadge.textContent = "Lokální demo režim";
@@ -2324,6 +2352,7 @@ if ("serviceWorker" in navigator) {
 }
 
 window.addEventListener("offline", () => {
+    clearReconnectTimer();
     const modeBadge = document.getElementById("mode-badge");
     if (modeBadge && IS_ONLINE) {
         modeBadge.textContent = "Offline • Bez připojení";
@@ -2333,9 +2362,34 @@ window.addEventListener("offline", () => {
 
 window.addEventListener("online", () => {
     if (IS_ONLINE && !document.getElementById("game-shell").classList.contains("is-hidden")) {
+        reconnectAttempt = 0;
+        clearReconnectTimer();
+        reconnectTimer = setTimeout(() => {
+            reconnectTimer = null;
+            loadData();
+        }, 700);
+    }
+});
+
+document.addEventListener("visibilitychange", () => {
+    const modeBadge = document.getElementById("mode-badge");
+    if (document.visibilityState === "visible" && IS_ONLINE && modeBadge && !modeBadge.classList.contains("is-online") && navigator.onLine !== false) {
+        reconnectAttempt = 0;
         loadData();
     }
 });
+
+const modeBadgeEl = document.getElementById("mode-badge");
+if (modeBadgeEl) {
+    modeBadgeEl.style.cursor = "pointer";
+    modeBadgeEl.title = "Klikni pro kontrolu připojení";
+    modeBadgeEl.addEventListener("click", () => {
+        if (IS_ONLINE) {
+            reconnectAttempt = 0;
+            loadData();
+        }
+    });
+}
 </script>
 
 </body>
