@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060d18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MatrixHub">
+<title>MatrixHub 96×48 — Vzdálená správa</title>
+
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../images/app-icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+<link rel="manifest" href="/displej/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #060d18;
+    --card: rgba(14, 24, 42, 0.76);
+    --card-inner: rgba(6, 13, 24, 0.65);
+    --border: rgba(255, 255, 255, 0.10);
+    --border-accent: rgba(242, 211, 43, 0.44);
+    --text: #f5f7fb;
+    --muted: rgba(226, 232, 240, 0.66);
+    --accent: #f2d32b;
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.16);
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, 0.15);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.15);
+    --danger: #ff6b6b;
+    --danger-soft: rgba(255, 107, 107, 0.15);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { color-scheme: dark; background: var(--bg); }
+
+body {
+    min-height: 100dvh;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 14% 12%, rgba(22, 58, 138, 0.36), transparent 50%),
+        radial-gradient(circle at 86% 86%, rgba(242, 211, 43, 0.13), transparent 50%),
+        var(--bg);
+    padding: max(20px, env(safe-area-inset-top)) 16px max(48px, env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.hidden { display: none !important; }
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: var(--card);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.pill:hover { border-color: var(--border-accent); }
+.pill.online { border-color: rgba(52, 211, 153, 0.45); background: var(--green-soft); color: #a7f3d0; }
+.pill.offline { border-color: rgba(255, 107, 107, 0.45); background: var(--danger-soft); color: #fecaca; }
+.pill.pending { border-color: rgba(251, 191, 36, 0.45); background: var(--warn-soft); color: #fde68a; }
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.panel {
+    padding: 20px;
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+h1, h2 { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+h1 { font-size: 1.48rem; letter-spacing: -0.02em; }
+h1 span { color: var(--accent); }
+h2 { font-size: 0.96rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+.sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.login-shell {
+    max-width: 420px;
+    margin: 44px auto;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(20, 34, 58, 0.85);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.btn:hover { border-color: var(--border-accent); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.btn-primary {
+    background: var(--accent);
+    color: #060d18;
+    border-color: transparent;
+}
+.btn-primary:hover { filter: brightness(1.06); border-color: transparent; }
+
+.btn-cyan {
+    background: var(--cyan);
+    color: #060d18;
+    border-color: transparent;
+}
+
+.btn-active {
+    background: var(--cyan-soft);
+    border-color: var(--cyan);
+    color: #bae6fd;
+}
+
+.btn-on {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: #a7f3d0;
+}
+
+.btn-danger {
+    background: var(--danger-soft);
+    border-color: rgba(255, 107, 107, 0.45);
+    color: #fecaca;
+}
+
+.btn-google {
+    background: #ffffff;
+    color: #111827;
+    border-color: transparent;
+}
+.btn-google:hover { filter: brightness(0.95); }
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+.divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+.row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 145px;
+}
+
+.field label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(6, 13, 24, 0.88);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.field input[type="color"] {
+    padding: 4px;
+    height: 41px;
+    cursor: pointer;
+}
+
+.chk-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.86rem;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+}
+
+.chk-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+/* Telemetry grid */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.stat {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 13px;
+}
+
+.stat .k {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+.stat .v {
+    margin-top: 3px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* Screen cards */
+.apps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 10px;
+}
+
+.app-card {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s ease;
+}
+
+.app-card.is-current {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25) inset;
+}
+
+.app-card .app-btn {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 0.86rem;
+}
+
+.app-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.app-meta label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.app-dur {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.76rem;
+    color: var(--muted);
+}
+
+.app-dur input {
+    width: 48px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(6, 13, 24, 0.92);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+/* Range slider */
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+/* Collapsible details */
+details {
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 18px 20px;
+}
+
+summary {
+    cursor: pointer;
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "▾"; font-size: 1rem; color: var(--accent); }
+details[open] summary::after { content: "▴"; }
+details[open] summary { margin-bottom: 14px; }
+
+hr.sep {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 12px 0;
+}
+
+.msg-box {
+    font-size: 0.84rem;
+    min-height: 1.2em;
+    color: var(--muted);
+}
+.msg-box.ok { color: var(--green); }
+.msg-box.err { color: var(--danger); }
+.msg-box.warn { color: var(--warn); }
+
+.token-box {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    background: rgba(6, 13, 24, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    word-break: break-all;
+    color: #fde68a;
+}
+
+.cmd-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cmd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+}
+
+.cmd-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.cmd-badge.applied { background: var(--green-soft); color: #a7f3d0; }
+.cmd-badge.pending { background: var(--warn-soft); color: #fde68a; }
+.cmd-badge.expired { background: var(--danger-soft); color: #fecaca; }
+
+.toast {
+    position: fixed;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    right: 18px;
+    left: auto;
+    max-width: calc(100vw - 36px);
+    background: rgba(14, 24, 42, 0.96);
+    border: 1px solid var(--border-accent);
+    color: var(--text);
+    padding: 11px 16px;
+    border-radius: 14px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    display: none;
+    z-index: 999;
+}
+
+@media (max-width: 560px) {
+    .panel, details { padding: 16px; border-radius: 16px; }
+    .apps-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+    <!-- LOGIN VIEW -->
+    <div id="login-view" class="panel login-shell">
+        <h1>Matrix<span>Hub</span> 96×48</h1>
+        <p class="sub">Soukromá vzdálená správa domácího LED displeje. Přihlas se svým admin účtem (stejný jako pro Velín smečky).</p>
+
+        <button id="google-login-btn" class="btn btn-google" type="button">
+            Pokračovat přes Google
+        </button>
+
+        <div class="divider">nebo e-mail a heslo</div>
+
+        <form id="login-form" style="display:flex;flex-direction:column;gap:12px">
+            <div class="field">
+                <label for="login-email">E-mail</label>
+                <input id="login-email" type="email" autocomplete="email" required placeholder="tvuj@email.cz">
+            </div>
+            <div class="field">
+                <label for="login-pass">Heslo</label>
+                <input id="login-pass" type="password" autocomplete="current-password" required placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary" type="submit">Přihlásit se</button>
+        </form>
+
+        <div id="login-msg" class="msg-box"></div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="admin-view" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+        <div class="topbar">
+            <div>
+                <h1>Matrix<span>Hub</span> 96×48</h1>
+                <div class="sub" id="subtitle-info">Vzdálená správa přes cloud (kiggs.cz)</div>
+            </div>
+            <div class="topbar-right">
+                <span id="conn-pill" class="pill offline"><span class="dot"></span><span id="conn-text">Načítám…</span></span>
+                <span id="pending-pill" class="pill pending hidden">⏳ Čeká: <span id="pending-cnt">0</span></span>
+                <button class="pill" type="button" onclick="refreshState(true)">↻ Obnovit</button>
+                <button class="pill" type="button" id="logout-btn">Odhlásit</button>
+            </div>
+        </div>
+
+        <!-- TELEMETRY -->
+        <div class="panel">
+            <div class="stat-grid">
+                <div class="stat"><div class="k">Počasí</div><div class="v" id="st-weather">—</div></div>
+                <div class="stat"><div class="k">Jas / Senzor</div><div class="v" id="st-bright">—</div></div>
+                <div class="stat"><div class="k">Wi-Fi / MQTT</div><div class="v" id="st-net">—</div></div>
+                <div class="stat"><div class="k">IP / Volná RAM</div><div class="v" id="st-sys">—</div></div>
+            </div>
+        </div>
+
+        <!-- SCREENS & CAROUSEL -->
+        <div class="panel">
+            <h2>Obrazovky &amp; Střídání</h2>
+            <div id="apps-grid" class="apps-grid">
+                <div class="sub">Čekám na první synchronizaci displeje…</div>
+            </div>
+            <div class="row" style="margin-top:4px">
+                <label class="chk-label"><input type="checkbox" id="chk-carousel" onchange="saveCarouselQuick()"> Automatické střídání (kolotoč)</label>
+                <div style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--muted)">
+                    <span>Výchozí čas</span>
+                    <input id="in-caro-sec" type="number" min="3" max="300" value="15" onchange="saveCarouselQuick()"
+                           style="width:62px;padding:6px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(6,13,24,.9);color:var(--text);text-align:center">
+                    <span>s</span>
+                </div>
+            </div>
+            <div class="row">
+                <button class="btn" type="button" onclick="sendCmd('refresh_pobar', {}, 'Vyžádána obnova Vztahu & Po-Barky')">↻ Obnovit Vztah &amp; Po-Barky</button>
+                <button class="btn" type="button" onclick="sendDemoDepartures()">🚌 Testovací odjezdy</button>
+            </div>
+        </div>
+
+        <!-- POWER & BRIGHTNESS -->
+        <div class="panel">
+            <h2>Napájení &amp; Jas</h2>
+            <div class="row">
+                <button id="btn-power" class="btn btn-on" type="button" onclick="togglePower()">Displej: ZAP</button>
+                <label class="chk-label"><input type="checkbox" id="chk-auto-brt" onchange="saveBrightness(false)"> Automatický jas (GPIO 34)</label>
+            </div>
+            <div>
+                <div class="row" style="justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:6px">
+                    <span>Manuální jas</span>
+                    <strong id="brt-val" style="color:var(--text)">64</strong>
+                </div>
+                <input type="range" id="rng-bright" min="5" max="255" value="64"
+                       oninput="document.getElementById('brt-val').textContent=this.value"
+                       onchange="saveBrightness(true)">
+            </div>
+            <div class="row">
+                <button class="btn" type="button" onclick="calSensor('light')">☀️ Teď je SVĚTLO</button>
+                <button class="btn" type="button" onclick="calSensor('dark')">🌙 Teď je TMA</button>
+                <span class="sub" id="cal-hint" style="font-size:.8rem"></span>
+            </div>
+        </div>
+
+        <!-- MESSAGE & PRIORITY NOTIFICATION -->
+        <div class="panel">
+            <h2>Vzkaz na nástěnku / Prioritní notifikace</h2>
+            <div class="row">
+                <div class="field"><label for="in-title">Titulek</label><input id="in-title" value="INFO" maxlength="16"></div>
+                <div style="width:92px" class="field"><label for="in-color">Barva</label><input id="in-color" type="color" value="#00e5ff"></div>
+                <div style="width:96px" class="field"><label for="in-dur">Notifikace (s)</label><input id="in-dur" type="number" min="2" max="120" value="12"></div>
+            </div>
+            <div class="field">
+                <label for="in-text">Text zprávy (podporuje českou diakritiku)</label>
+                <input id="in-text" placeholder="Např. Už jsem na cestě domů! 🐾">
+            </div>
+            <div class="row">
+                <button class="btn btn-primary" type="button" onclick="sendNotify()">🔔 Zobrazit notifikaci hned</button>
+                <button class="btn" type="button" onclick="sendMessage()">📌 Uložit na Nástěnku</button>
+            </div>
+        </div>
+
+        <!-- NIGHT MODE -->
+        <div class="panel">
+            <h2>Noční režim</h2>
+            <div class="row">
+                <label class="chk-label"><input type="checkbox" id="c-night-en"> Aktivní noční režim</label>
+                <div class="field" style="max-width:120px"><label for="c-night-start">Od</label><input id="c-night-start" type="time" value="23:00"></div>
+                <div class="field" style="max-width:120px"><label for="c-night-end">Do</label><input id="c-night-end" type="time" value="06:30"></div>
+                <div class="field" style="min-width:180px">
+                    <label for="c-night-style">Styl v noci</label>
+                    <select id="c-night-style">
+                        <option value="1">Červené noční hodiny</option>
+                        <option value="0">Úplně zhasnout</option>
+                    </select>
+                </div>
+                <div class="field" style="max-width:105px"><label for="c-night-brt">Noční jas</label><input id="c-night-brt" type="number" min="5" max="60" value="12"></div>
+            </div>
+            <div class="row">
+                <button class="btn btn-cyan" type="button" onclick="saveNightMode()">Uložit noční režim</button>
+            </div>
+        </div>
+
+        <!-- ADVANCED ESP32 SETTINGS -->
+        <details>
+            <summary>Pokročilé nastavení ESP32 (Počasí, Senzor, Pobar API, MQTT)</summary>
+            <div class="row">
+                <div class="field"><label for="c-city">Město (Open-Meteo)</label><input id="c-city" placeholder="Slatina"></div>
+                <div class="field"><label for="c-lat">Zem. šířka (Lat)</label><input id="c-lat" type="number" step="0.0001"></div>
+                <div class="field"><label for="c-lon">Zem. délka (Lon)</label><input id="c-lon" type="number" step="0.0001"></div>
+            </div>
+            <hr class="sep">
+            <div class="row">
+                <div class="field"><label for="c-minb">Min jas</label><input id="c-minb" type="number" min="5" max="255"></div>
+                <div class="field"><label for="c-maxb">Max jas</label><input id="c-maxb" type="number" min="10" max="255"></div>
+                <div class="field"><label for="c-adcmin">ADC Min</label><input id="c-adcmin" type="number" min="0" max="4095"></div>
+                <div class="field"><label for="c-adcmax">ADC Max</label><input id="c-adcmax" type="number" min="0" max="4095"></div>
+            </div>
+            <div class="row" style="margin-top:10px">
+                <label class="chk-label"><input type="checkbox" id="c-invs"> Invertovat světelný senzor</label>
+                <label class="chk-label"><input type="checkbox" id="c-flip"> Otočit displej o 180°</label>
+            </div>
+            <hr class="sep">
+            <div class="row">
+                <div class="field" style="flex:2"><label for="c-relurl">Pobar API URL (Vztah + Po-Barky)</label><input id="c-relurl" placeholder="https://pobar.cz/api/relationship.php"></div>
+                <div class="field"><label for="c-reltok">Pobar API Token</label><input id="c-reltok" type="password" placeholder="(beze změny)"></div>
+            </div>
+            <hr class="sep">
+            <div class="row">
+                <div class="field"><label for="c-mhost">MQTT Broker IP (prázdné = vyp)</label><input id="c-mhost" placeholder="192.168.1.10"></div>
+                <div class="field" style="max-width:105px"><label for="c-mport">Port</label><input id="c-mport" type="number" value="1883"></div>
+                <div class="field"><label for="c-mpref">Topic prefix</label><input id="c-mpref" value="matrixhub"></div>
+            </div>
+            <div class="row" style="margin-top:10px">
+                <div class="field"><label for="c-muser">MQTT Uživatel</label><input id="c-muser"></div>
+                <div class="field"><label for="c-mpass">MQTT Heslo</label><input id="c-mpass" type="password" placeholder="(beze změny)"></div>
+                <label class="chk-label" style="margin-top:14px"><input type="checkbox" id="c-hadisc"> HA Auto-Discovery</label>
+            </div>
+            <div class="row" style="margin-top:14px">
+                <button class="btn btn-primary" type="button" onclick="saveAdvancedConfig(false)">Uložit nastavení</button>
+                <button class="btn btn-danger" type="button" onclick="saveAdvancedConfig(true)">Uložit &amp; Restartovat ESP</button>
+                <button class="btn btn-danger" type="button" onclick="if(confirm('Opravdu restartovat ESP32?')) sendCmd('reboot', {}, 'Odeslán příkaz k restartu ESP32')">🔄 Restartovat ESP32</button>
+            </div>
+        </details>
+
+        <!-- PAIRING & COMMAND LOG -->
+        <details id="pairing-details">
+            <summary>Párování s ESP32 (Cloud Token) &amp; Historie příkazů</summary>
+            <p class="sub" style="margin-bottom:10px">
+                Jednorázové propojení: zkopíruj tento tajný <strong>Cloud Token</strong> a vlož ho na domácí síti v
+                <a href="http://matrixhub.local/" target="_blank" rel="noopener" style="color:var(--accent)">http://matrixhub.local/</a>
+                → <strong>Nastavení → Cloud Token</strong>. Pak už bude displej posílat stav i přijímat příkazy odkudkoli.
+            </p>
+            <div id="token-box" class="token-box">••••••••••••••••••••••••••••••••••••••••••••••••</div>
+            <div class="row" style="margin-top:10px">
+                <button class="btn" type="button" onclick="revealToken()">👁️ Zobrazit / Načíst token</button>
+                <button class="btn btn-primary" type="button" onclick="copyToken()">📋 Kopírovat token</button>
+                <button class="btn btn-danger" type="button" onclick="rotateToken()">🔑 Vygenerovat nový token</button>
+            </div>
+            <hr class="sep">
+            <h2 style="margin-bottom:8px">Poslední vzdálené příkazy</h2>
+            <div id="cmd-list" class="cmd-list">
+                <div class="sub">Zatím žádné příkazy.</div>
+            </div>
+        </details>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="../lov/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const CFG = window.KIGGS_LOV_CONFIG || {};
+const DEVICE_ID = "matrixhub-main";
+const sb = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY)
+    ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
+    : null;
+
+let remoteData = null;
+let state = {};
+let pollTimer = null;
+let loadedToken = "";
+let calLight = null, calDark = null;
+
+function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function showMsg(id, text, cls = "") {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = "msg-box" + (cls ? " " + cls : "");
+}
+
+function showLoginView() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    document.getElementById("login-view").classList.remove("hidden");
+    document.getElementById("admin-view").classList.add("hidden");
+}
+
+function showAdminView() {
+    document.getElementById("login-view").classList.add("hidden");
+    document.getElementById("admin-view").classList.remove("hidden");
+    if (!pollTimer) {
+        pollTimer = setInterval(() => refreshState(false), 4000);
+    }
+}
+
+async function rpc(name, params = {}) {
+    if (!sb) throw new Error("Chybí konfigurace Supabase v lov/config.js");
+    const { data, error } = await sb.rpc(name, params);
+    if (error) throw new Error(error.message || "Chyba komunikace se serverem");
+    return data;
+}
+
+function parseDurMap(str) {
+    const m = {};
+    (str || "").split(",").forEach((p) => {
+        const [k, v] = p.split(":");
+        if (k && v) m[k] = parseInt(v, 10);
+    });
+    return m;
+}
+
+function formatAgeSec(sec) {
+    if (sec == null || isNaN(sec)) return "nikdy nepřipojeno";
+    if (sec < 60) return `před ${Math.max(0, Math.round(sec))} s`;
+    if (sec < 3600) return `před ${Math.round(sec / 60)} min`;
+    if (sec < 86400) return `před ${Math.round(sec / 3600)} h`;
+    return `před ${Math.round(sec / 86400)} dny`;
+}
+
+function renderUI(fillForms) {
+    const connPill = document.getElementById("conn-pill");
+    const connText = document.getElementById("conn-text");
+    const pendingPill = document.getElementById("pending-pill");
+
+    const pendingCount = remoteData?.pending_count || 0;
+    if (pendingCount > 0) {
+        document.getElementById("pending-cnt").textContent = pendingCount;
+        pendingPill.classList.remove("hidden");
+    } else {
+        pendingPill.classList.add("hidden");
+    }
+
+    if (remoteData?.last_seen_at && remoteData?.server_now) {
+        const ageSec = (new Date(remoteData.server_now) - new Date(remoteData.last_seen_at)) / 1000;
+        const isOnline = ageSec <= 45;
+        connPill.className = "pill " + (isOnline ? "online" : "offline");
+        const nightTag = state.nightActive ? " · NOC" : "";
+        connText.textContent = (isOnline ? "Online" : "Offline") + ` (${formatAgeSec(ageSec)})${nightTag}`;
+    } else {
+        connPill.className = "pill offline";
+        connText.textContent = "Čeká na spárování ESP32";
+        document.getElementById("pairing-details").open = true;
+    }
+
+    const hasState = state && Object.keys(state).length > 0;
+    document.getElementById("st-weather").textContent = hasState && state.weatherValid
+        ? `${Number(state.temp).toFixed(1)} °C (${state.humidity}%) · ${state.weatherSource || "OM"}`
+        : "—";
+    document.getElementById("st-bright").textContent = hasState
+        ? `${state.currentBright ?? "—"} (ADC ${state.adcRaw ?? "—"})`
+        : "—";
+    document.getElementById("st-net").textContent = hasState
+        ? `${state.rssi ?? "—"} dBm · ${state.mqttConnected ? "MQTT OK" : "MQTT vyp"}`
+        : "—";
+    document.getElementById("st-sys").textContent = hasState
+        ? `${state.ip || "—"} · ${state.freeHeap ? Math.round(state.freeHeap / 1024) + " KB" : "—"}`
+        : "—";
+
+    // Screens grid
+    const focusedDur = document.activeElement?.dataset?.durApp || null;
+    if (!focusedDur) {
+        const grid = document.getElementById("apps-grid");
+        const apps = state.apps || [];
+        if (apps.length === 0) {
+            grid.innerHTML = '<div class="sub">Zatím žádná data z displeje. Vlož Cloud Token do nastavení ESP32.</div>';
+        } else {
+            grid.innerHTML = "";
+            const selList = (state.carouselApps || "").split(",").filter(Boolean);
+            const durMap = parseDurMap(state.carouselDurs || "");
+            apps.forEach((a) => {
+                const card = document.createElement("div");
+                card.className = "app-card" + (a.id === state.activeApp ? " is-current" : "");
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn app-btn" + (a.id === state.activeApp ? " btn-active" : "");
+                btn.textContent = a.title;
+                btn.onclick = () => {
+                    state.activeApp = a.id;
+                    renderUI(false);
+                    sendCmd("app", { app: a.id }, "Přepínám na: " + a.title);
+                };
+
+                const meta = document.createElement("div");
+                meta.className = "app-meta";
+
+                const lbl = document.createElement("label");
+                const chk = document.createElement("input");
+                chk.type = "checkbox";
+                chk.checked = selList.includes(a.id);
+                chk.onchange = () => toggleCarouselApp(a.id, chk.checked);
+                lbl.appendChild(chk);
+                lbl.appendChild(document.createTextNode("Střídat"));
+
+                const dwrap = document.createElement("div");
+                dwrap.className = "app-dur";
+                const din = document.createElement("input");
+                din.type = "number";
+                din.min = 3;
+                din.max = 300;
+                din.value = durMap[a.id] || state.carouselSec || 15;
+                din.dataset.durApp = a.id;
+                din.title = "Doba zobrazení (sekund)";
+                din.onchange = () => setAppDuration(a.id, parseInt(din.value, 10) || 15);
+                dwrap.appendChild(din);
+                dwrap.appendChild(document.createTextNode("s"));
+
+                meta.appendChild(lbl);
+                meta.appendChild(dwrap);
+                card.appendChild(btn);
+                card.appendChild(meta);
+                grid.appendChild(card);
+            });
+        }
+    }
+
+    // Power / Carousel / Brightness quick states
+    const bp = document.getElementById("btn-power");
+    const isOn = state.powerOn !== false;
+    bp.textContent = isOn ? "Displej: ZAP" : "Displej: VYP";
+    bp.className = "btn " + (isOn ? "btn-on" : "btn-danger");
+
+    document.getElementById("chk-carousel").checked = !!state.carousel;
+    document.getElementById("chk-auto-brt").checked = !!state.autoBrightness;
+    if (document.activeElement !== document.getElementById("in-caro-sec") && state.carouselSec) {
+        document.getElementById("in-caro-sec").value = state.carouselSec;
+    }
+
+    if (fillForms && hasState) {
+        document.getElementById("rng-bright").value = state.brightness ?? 64;
+        document.getElementById("brt-val").textContent = state.brightness ?? 64;
+
+        document.getElementById("in-title").value = state.msgTitle || "INFO";
+        document.getElementById("in-color").value = state.msgColor || "#00e5ff";
+
+        document.getElementById("c-night-en").checked = !!state.nightEnabled;
+        document.getElementById("c-night-start").value = state.nightStart || "23:00";
+        document.getElementById("c-night-end").value = state.nightEnd || "06:30";
+        document.getElementById("c-night-style").value = String(state.nightStyle ?? 1);
+        document.getElementById("c-night-brt").value = state.nightBright ?? 12;
+
+        document.getElementById("c-city").value = state.cityName || "";
+        document.getElementById("c-lat").value = state.latitude ?? "";
+        document.getElementById("c-lon").value = state.longitude ?? "";
+        document.getElementById("c-minb").value = state.minBright ?? 10;
+        document.getElementById("c-maxb").value = state.maxBright ?? 220;
+        document.getElementById("c-adcmin").value = state.adcMin ?? 0;
+        document.getElementById("c-adcmax").value = state.adcMax ?? 4095;
+        document.getElementById("c-invs").checked = !!state.invertSensor;
+        document.getElementById("c-flip").checked = !!state.flip180;
+        document.getElementById("c-relurl").value = state.relUrl || "";
+        document.getElementById("c-mhost").value = state.mqttHost || "";
+        document.getElementById("c-mport").value = state.mqttPort ?? 1883;
+        document.getElementById("c-mpref").value = state.mqttPrefix || "matrixhub";
+        document.getElementById("c-muser").value = state.mqttUser || "";
+        document.getElementById("c-hadisc").checked = !!state.haDiscovery;
+    }
+
+    // Recent commands log
+    const cmdList = document.getElementById("cmd-list");
+    const cmds = remoteData?.recent_commands || [];
+    if (cmds.length === 0) {
+        cmdList.innerHTML = '<div class="sub">Zatím žádné vzdálené příkazy.</div>';
+    } else {
+        cmdList.innerHTML = "";
+        cmds.forEach((c) => {
+            const item = document.createElement("div");
+            item.className = "cmd-item";
+            const t = new Date(c.created_at).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const summary = document.createElement("div");
+            summary.innerHTML = `<strong>${escapeHtml(c.action)}</strong> <span style="color:var(--muted)">(${t})</span>`;
+            const badge = document.createElement("span");
+            badge.className = "cmd-badge " + c.status;
+            badge.textContent = c.status === "applied" ? "Provedeno" : (c.status === "pending" ? "Čeká" : "Vypršelo");
+            item.appendChild(summary);
+            item.appendChild(badge);
+            cmdList.appendChild(item);
+        });
+    }
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+async function refreshState(fillForms = false) {
+    try {
+        remoteData = await rpc("admin_matrix_get", { p_device_id: DEVICE_ID });
+        state = remoteData.state || {};
+        renderUI(fillForms);
+    } catch (err) {
+        if (fillForms) throw err;
+    }
+}
+
+async function sendCmd(action, payload, okMsg) {
+    try {
+        await rpc("admin_matrix_send", {
+            p_action: action,
+            p_payload: payload || {},
+            p_device_id: DEVICE_ID
+        });
+        toast(okMsg || "Příkaz odeslán (do ~5 s se projeví)");
+        refreshState(false);
+        setTimeout(() => refreshState(false), 3000);
+        setTimeout(() => refreshState(false), 6500);
+    } catch (err) {
+        toast("Chyba: " + err.message);
+    }
+}
+
+function togglePower() {
+    const next = state.powerOn === false;
+    state.powerOn = next;
+    renderUI(false);
+    sendCmd("power", { on: next }, next ? "Zapínám displej…" : "Vypínám displej…");
+}
+
+function saveBrightness(manual) {
+    const auto = manual ? false : document.getElementById("chk-auto-brt").checked;
+    if (manual) document.getElementById("chk-auto-brt").checked = false;
+    const brightness = parseInt(document.getElementById("rng-bright").value, 10) || 64;
+    sendCmd("brightness", { auto, brightness }, "Jas odeslán displeji");
+}
+
+function calSensor(kind) {
+    if (state.adcRaw == null) {
+        toast("Displej ještě neposlal hodnotu ADC");
+        return;
+    }
+    const v = state.adcRaw;
+    if (kind === "light") calLight = v; else calDark = v;
+    const hint = document.getElementById("cal-hint");
+    if (calLight !== null && calDark !== null) {
+        const inv = calLight < calDark;
+        const adcMin = Math.min(calLight, calDark);
+        const adcMax = Math.max(calLight, calDark);
+        sendCmd("config", { adcMin, adcMax, invertSensor: inv }, `Kalibrace uložena (${adcMin}–${adcMax})`);
+        sendCmd("brightness", { auto: true }, "Auto-jas aktivován");
+        hint.textContent = `Uloženo: ${adcMin}–${adcMax}${inv ? " (inv)" : ""}`;
+    } else {
+        hint.textContent = kind === "light"
+            ? `Světlo=${v}, teď zakryj senzor a klikni TMA`
+            : `Tma=${v}, teď posviť a klikni SVĚTLO`;
+        toast((kind === "light" ? "Světlo" : "Tma") + " načteno: ADC " + v);
+    }
+}
+
+function toggleCarouselApp(id, on) {
+    let list = (state.carouselApps || "").split(",").filter(Boolean);
+    if (on && !list.includes(id)) list.push(id);
+    if (!on) list = list.filter((x) => x !== id);
+    state.carouselApps = list.join(",");
+    sendCmd("config", { carouselApps: state.carouselApps }, "Výběr obrazovek do kolotoče uložen");
+}
+
+function setAppDuration(id, sec) {
+    const clamped = Math.max(3, Math.min(300, sec || 15));
+    const m = parseDurMap(state.carouselDurs || "");
+    m[id] = clamped;
+    state.carouselDurs = Object.entries(m).map(([k, v]) => `${k}:${v}`).join(",");
+    sendCmd("config", { carouselDurs: state.carouselDurs }, `Čas obrazovky nastaven na ${clamped} s`);
+}
+
+function saveCarouselQuick() {
+    const carousel = document.getElementById("chk-carousel").checked;
+    const carouselSec = Math.max(3, Math.min(300, parseInt(document.getElementById("in-caro-sec").value, 10) || 15));
+    sendCmd("config", { carousel, carouselSec }, carousel ? "Kolotoč zapnut" : "Kolotoč vypnut");
+}
+
+function sendNotify() {
+    const title = document.getElementById("in-title").value.trim() || "INFO";
+    const text = document.getElementById("in-text").value.trim();
+    const color = document.getElementById("in-color").value || "#00e5ff";
+    const duration = Math.max(2, Math.min(120, parseInt(document.getElementById("in-dur").value, 10) || 12));
+    if (!text) { toast("Napiš text notifikace"); return; }
+    sendCmd("notify", { title, text, color, duration }, "🔔 Notifikace odeslána na displej!");
+}
+
+function sendMessage() {
+    const title = document.getElementById("in-title").value.trim() || "NÁSTĚNKA";
+    const text = document.getElementById("in-text").value.trim();
+    const color = document.getElementById("in-color").value || "#00e5ff";
+    if (!text) { toast("Napiš text zprávy"); return; }
+    sendCmd("message", { title, text, color, show: true }, "📌 Nástěnka aktualizována!");
+}
+
+function sendDemoDepartures() {
+    sendCmd("departures", {
+        slot: 1, stop: "Vlárská", walk: 4, show: true,
+        items: [
+            { line: "31", dest: "Hl.nádraží", min: "2m" },
+            { line: "21", dest: "Hl.nádraží", min: "5m" },
+            { line: "75", dest: "Obřany", min: "8m" },
+            { line: "72", dest: "Tech.park", min: "14m", delay: 4 }
+        ]
+    }, "Testovací odjezdy odeslány");
+}
+
+function saveNightMode() {
+    sendCmd("config", {
+        nightEnabled: document.getElementById("c-night-en").checked,
+        nightStart: document.getElementById("c-night-start").value || "23:00",
+        nightEnd: document.getElementById("c-night-end").value || "06:30",
+        nightStyle: parseInt(document.getElementById("c-night-style").value, 10),
+        nightBright: parseInt(document.getElementById("c-night-brt").value, 10) || 12
+    }, "Noční režim uložen");
+}
+
+function saveAdvancedConfig(reboot) {
+    const body = {
+        cityName: document.getElementById("c-city").value.trim(),
+        latitude: parseFloat(document.getElementById("c-lat").value),
+        longitude: parseFloat(document.getElementById("c-lon").value),
+        minBright: parseInt(document.getElementById("c-minb").value, 10),
+        maxBright: parseInt(document.getElementById("c-maxb").value, 10),
+        adcMin: parseInt(document.getElementById("c-adcmin").value, 10),
+        adcMax: parseInt(document.getElementById("c-adcmax").value, 10),
+        invertSensor: document.getElementById("c-invs").checked,
+        flip180: document.getElementById("c-flip").checked,
+        relUrl: document.getElementById("c-relurl").value.trim(),
+        mqttHost: document.getElementById("c-mhost").value.trim(),
+        mqttPort: parseInt(document.getElementById("c-mport").value, 10) || 1883,
+        mqttPrefix: document.getElementById("c-mpref").value.trim() || "matrixhub",
+        mqttUser: document.getElementById("c-muser").value.trim(),
+        haDiscovery: document.getElementById("c-hadisc").checked,
+        reboot: !!reboot
+    };
+    const rt = document.getElementById("c-reltok").value;
+    if (rt.length) body.relToken = rt;
+    const mp = document.getElementById("c-mpass").value;
+    if (mp.length) body.mqttPass = mp;
+    sendCmd("config", body, reboot ? "Nastavení odesláno + restart ESP32" : "Pokročilé nastavení odesláno");
+}
+
+async function revealToken() {
+    try {
+        const res = await rpc("admin_matrix_get_token", { p_device_id: DEVICE_ID, p_rotate: false });
+        loadedToken = res.device_token || "";
+        document.getElementById("token-box").textContent = loadedToken || "(prázdný)";
+    } catch (err) {
+        toast("Chyba: " + err.message);
+    }
+}
+
+async function copyToken() {
+    if (!loadedToken) await revealToken();
+    if (!loadedToken) return;
+    await navigator.clipboard.writeText(loadedToken);
+    toast("Cloud Token zkopírován do schránky!");
+}
+
+async function rotateToken() {
+    if (!confirm("Vygenerovat nový Cloud Token? Starý přestane fungovat, dokud nový nevložíš do ESP32.")) return;
+    try {
+        const res = await rpc("admin_matrix_get_token", { p_device_id: DEVICE_ID, p_rotate: true });
+        loadedToken = res.device_token || "";
+        document.getElementById("token-box").textContent = loadedToken;
+        toast("Nový Cloud Token vygenerován — vlož ho do ESP32!");
+    } catch (err) {
+        toast("Chyba: " + err.message);
+    }
+}
+
+/* Auth wiring */
+document.getElementById("google-login-btn").addEventListener("click", async () => {
+    if (!sb) { showMsg("login-msg", "Chybí Supabase konfigurace.", "err"); return; }
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+    if (error) showMsg("login-msg", error.message, "err");
+});
+
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!sb) { showMsg("login-msg", "Chybí Supabase konfigurace.", "err"); return; }
+    showMsg("login-msg", "Ověřuji přístup…");
+    try {
+        const { error } = await sb.auth.signInWithPassword({
+            email: document.getElementById("login-email").value.trim(),
+            password: document.getElementById("login-pass").value
+        });
+        if (error) throw error;
+        await refreshState(true);
+        showAdminView();
+        showMsg("login-msg", "");
+    } catch (err) {
+        showMsg("login-msg", err.message || "Přihlášení selhalo.", "err");
+    }
+});
+
+document.getElementById("logout-btn").addEventListener("click", async () => {
+    if (sb) await sb.auth.signOut();
+    loadedToken = "";
+    document.getElementById("token-box").textContent = "••••••••••••••••••••••••••••••••••••••••••••••••";
+    showLoginView();
+});
+
+(async function boot() {
+    if (!sb) {
+        showMsg("login-msg", "Chybí Supabase konfigurace v lov/config.js", "err");
+        return;
+    }
+    const { data } = await sb.auth.getSession();
+    if (data?.session) {
+        try {
+            await refreshState(true);
+            showAdminView();
+            return;
+        } catch (err) {
+            showMsg("login-msg", err.message || "Tento účet nemá admin oprávnění.", "err");
+        }
+    }
+    showLoginView();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "MatrixHub — Správa displeje",
+  "short_name": "MatrixHub",
+  "description": "Vzdálená správa LED displeje MatrixHub 96x48 (kiggs.cz)",
+  "start_url": "/displej/",
+  "scope": "/displej/",
+  "display": "standalone",
+  "background_color": "#060d18",
+  "theme_color": "#060d18",
+  "icons": [
+    {
+      "src": "/images/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
