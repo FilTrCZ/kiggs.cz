@@ -498,6 +498,7 @@ h2 { font-size: 1.08rem; }
         <a href="../index.html" class="pill">← Zpět na kiggs.cz</a>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <a href="index.html" class="pill">🗺️ Otevřít Paw Trail</a>
+            <a href="../displej/" class="pill is-hidden" id="matrix-link-btn" style="color:#38bdf8;border-color:rgba(56,189,248,0.42);">🖥️ LED Displej</a>
             <button type="button" class="pill is-hidden" id="admin-help-btn" style="color:var(--accent);border-color:var(--border-accent);">❓ Nápověda</button>
             <button type="button" class="pill is-hidden" id="logout-btn">Odhlásit se</button>
         </div>
@@ -1287,12 +1288,14 @@ function showAdminView() {
     document.getElementById("admin-view").classList.remove("is-hidden");
     document.getElementById("logout-btn").classList.remove("is-hidden");
     document.getElementById("admin-help-btn").classList.remove("is-hidden");
+    document.getElementById("matrix-link-btn").classList.remove("is-hidden");
 }
 
 function showLoginView() {
     document.getElementById("admin-view").classList.add("is-hidden");
     document.getElementById("logout-btn").classList.add("is-hidden");
     document.getElementById("admin-help-btn").classList.add("is-hidden");
+    document.getElementById("matrix-link-btn").classList.add("is-hidden");
     document.getElementById("help-backdrop").classList.remove("is-open");
     document.getElementById("login-view").classList.remove("is-hidden");
 }
