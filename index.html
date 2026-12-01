@@ -699,6 +699,43 @@ footer {
     }
 }
 
+.lang-switch {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    z-index: 25;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(14, 24, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.lang-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lang-btn:hover { color: var(--text-primary); }
+.lang-btn.is-active {
+    background: var(--accent);
+    color: #060d18;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .fade-up { opacity: 1; animation: none; }
     .breathe { animation: none; }
@@ -712,6 +749,11 @@ footer {
 
 <div class="ambient" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
+
+<div class="lang-switch" role="group" aria-label="Language switcher">
+    <button type="button" class="lang-btn is-active" data-lang="cs" aria-pressed="true">CZ</button>
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+</div>
 
 <main class="page">
     <div class="portrait-stage fade-up">
@@ -882,44 +924,88 @@ if ("serviceWorker" in navigator) {
     });
 }
 
-/* Paw Trail (Kiggs × Pobar) — dálkové odemčení z administrace */
+/* Paw Trail (Kiggs × Pobar) — dálkové odemčení z administrace + jazyk CZ/EN */
 (() => {
+    const LANG_KEY = "kiggs_lang";
     const btn = document.getElementById("pawtrail-btn");
     const sub = document.getElementById("pawtrail-sub");
     const icon = document.getElementById("pawtrail-state-icon");
     const toast = document.getElementById("trail-toast");
     const cfg = window.KIGGS_LOV_CONFIG || {};
 
+    let currentLang = "cs";
+    try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === "en" || saved === "cs") currentLang = saved;
+    } catch {}
+
     let trailOpen = Boolean(cfg.DEFAULT_TRAIL_ENABLED);
-    let teaserMessage = cfg.DEFAULT_TEASER_MESSAGE || "Paw Trail (Kiggs × Pobar) startuje už brzy 🐾";
+    let lastSpotsCount = 0;
+    let customTeaserCs = cfg.DEFAULT_TEASER_MESSAGE || "Paw Trail (Kiggs × Pobar) startuje už brzy 🐾";
     let toastTimer;
 
     function formatSpotsLabel(n) {
         const count = Number(n) || 0;
+        if (currentLang === "en") {
+            if (count <= 0) return "Kiggs × Pobar • Lookout tower hunt";
+            return `Kiggs × Pobar • ${count} ${count === 1 ? "tower" : "towers"}`;
+        }
         if (count <= 0) return "Kiggs × Pobar • Lov rozhleden";
         const word = count === 1 ? "rozhledna" : (count >= 2 && count <= 4 ? "rozhledny" : "rozhleden");
         return `Kiggs × Pobar • ${count} ${word}`;
     }
 
+    function getTeaserMessage() {
+        return currentLang === "en"
+            ? "Paw Trail (Kiggs × Pobar) is launching soon 🐾"
+            : customTeaserCs;
+    }
+
     function applyTrailState(isOpen, spotsCount) {
         trailOpen = Boolean(isOpen);
+        if (spotsCount !== undefined) lastSpotsCount = Number(spotsCount) || 0;
         btn.classList.toggle("is-locked", !trailOpen);
         if (trailOpen) {
             btn.removeAttribute("aria-disabled");
-            sub.textContent = formatSpotsLabel(spotsCount);
+            sub.textContent = formatSpotsLabel(lastSpotsCount);
             icon.innerHTML = '<path d="M7 17 17 7"></path><path d="M8 7h9v9"></path>';
         } else {
             btn.setAttribute("aria-disabled", "true");
-            sub.textContent = "Kiggs × Pobar • Již brzy";
+            sub.textContent = currentLang === "en" ? "Kiggs × Pobar • Coming soon" : "Kiggs × Pobar • Již brzy";
             icon.innerHTML = '<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>';
         }
     }
+
+    function applyLang(lang) {
+        currentLang = lang === "en" ? "en" : "cs";
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
+        document.documentElement.lang = currentLang;
+        document.querySelectorAll(".lang-btn").forEach((b) => {
+            const active = b.dataset.lang === currentLang;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+        });
+        const linksNav = document.querySelector(".links-section");
+        if (linksNav) linksNav.setAttribute("aria-label", currentLang === "en" ? "Links" : "Odkazy");
+        const secretLink = document.querySelector(".secret-btn");
+        if (secretLink) secretLink.setAttribute("aria-label", currentLang === "en" ? "Secret button" : "Tajné tlačítko");
+        applyTrailState(trailOpen, lastSpotsCount);
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+            try { localStorage.setItem("kiggs_lang_dirty", "1"); } catch {}
+            applyLang(b.dataset.lang);
+        });
+    });
+
+    applyLang(currentLang);
 
     btn.addEventListener("click", (e) => {
         if (!trailOpen) {
             e.preventDefault();
             clearTimeout(toastTimer);
-            toast.textContent = teaserMessage;
+            toast.textContent = getTeaserMessage();
             toast.classList.add("is-visible");
             toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2400);
         }
@@ -942,7 +1028,7 @@ if ("serviceWorker" in navigator) {
             .then((r) => (r.ok ? r.json() : null))
             .then((data) => {
                 if (!data) return;
-                if (data.teaser_message) teaserMessage = data.teaser_message;
+                if (data.teaser_message) customTeaserCs = data.teaser_message;
                 applyTrailState(Boolean(data.enabled), data.spots_count);
             })
             .catch(() => {});
@@ -950,7 +1036,7 @@ if ("serviceWorker" in navigator) {
         try {
             const localEnabled = localStorage.getItem("kiggs_trail_local_enabled");
             const localTeaser = localStorage.getItem("kiggs_trail_local_teaser");
-            if (localTeaser) teaserMessage = localTeaser;
+            if (localTeaser) customTeaserCs = localTeaser;
             if (localEnabled === "1") applyTrailState(true);
             else applyTrailState(false);
         } catch {
