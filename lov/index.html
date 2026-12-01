@@ -1084,7 +1084,17 @@ const I18N = {
         share_card_catch: "🐾 PAW TRAIL ÚLOVEK",
         share_card_player: "Stopař: {name}",
         share_card_elev_unit: "m n. m.",
-        share_text: "Zdolal jsem {name} ({elev} m) v Paw Trail (Kiggs × Pobar)! 🐾 https://kiggs.cz/lov/"
+        share_text: "Zdolal jsem {name} ({elev} m) v Paw Trail (Kiggs × Pobar)! 🐾 https://kiggs.cz/lov/",
+        map_aria: "Mapa rozhleden",
+        region_aria: "Filtr podle kraje",
+        lb_demo_me: "Ty (demo)",
+        avatar_read_err: "Nepodařilo se načíst soubor.",
+        avatar_invalid_err: "Soubor není platný obrázek.",
+        err_not_logged_in: "Nejsi přihlášený.",
+        err_photo_too_large: "Fotka je příliš velká, zkus prosím jinou.",
+        err_photo_bad_format: "Neplatný formát obrázku.",
+        err_need_login_claim: "Pro zapsání rozhledny se prosím nejdřív přihlas (Google nebo e-mail).",
+        err_trail_locked: "Paw Trail ještě není spuštěný — sleduj kiggs.cz!"
     },
     en: {
         back_home: "← Back to kiggs.cz",
@@ -1264,7 +1274,17 @@ const I18N = {
         share_card_catch: "🐾 PAW TRAIL CATCH",
         share_card_player: "Tracker: {name}",
         share_card_elev_unit: "m a.s.l.",
-        share_text: "I conquered {name} ({elev} m) on Paw Trail (Kiggs × Pobar)! 🐾 https://kiggs.cz/lov/"
+        share_text: "I conquered {name} ({elev} m) on Paw Trail (Kiggs × Pobar)! 🐾 https://kiggs.cz/lov/",
+        map_aria: "Lookout towers map",
+        region_aria: "Filter by region",
+        lb_demo_me: "You (demo)",
+        avatar_read_err: "Failed to read file.",
+        avatar_invalid_err: "File is not a valid image.",
+        err_not_logged_in: "You are not signed in.",
+        err_photo_too_large: "Photo is too large, please try a smaller one.",
+        err_photo_bad_format: "Unsupported image format.",
+        err_need_login_claim: "Please sign in first (Google or email) to unlock this tower.",
+        err_trail_locked: "Paw Trail hasn't launched yet — stay tuned on kiggs.cz!"
     }
 };
 
@@ -1277,6 +1297,62 @@ function t(key, vars) {
         });
     }
     return str;
+}
+
+const SERVER_ERROR_MAP = {
+    "Nejsi přihlášený.": "err_not_logged_in",
+    "Přezdívka musí mít alespoň 2 znaky.": "prof_nick_short",
+    "Fotka je příliš velká, zkus prosím jinou.": "err_photo_too_large",
+    "Neplatný formát obrázku.": "err_photo_bad_format",
+    "Pro zapsání rozhledny se prosím nejdřív přihlas (Google nebo e-mail).": "err_need_login_claim",
+    "Paw Trail ještě není spuštěný — sleduj kiggs.cz!": "err_trail_locked",
+    "Tento kód nepatří žádné známé rozhledně.": "claim_unknown"
+};
+
+function translateServerError(rawMsg, fallbackKey) {
+    const msg = String(rawMsg || "").trim();
+    if (!msg) return t(fallbackKey);
+    const mapped = SERVER_ERROR_MAP[msg];
+    if (mapped) return t(mapped);
+    return msg;
+}
+
+const PENDING_CODE_TTL_MS = 30 * 60 * 1000;
+function savePendingCode(code) {
+    const val = String(code || "").trim();
+    if (!val) return;
+    try { localStorage.setItem(PENDING_CODE_KEY, JSON.stringify({ code: val, ts: Date.now() })); } catch {}
+    try { sessionStorage.setItem(PENDING_CODE_KEY, val); } catch {}
+}
+function readPendingCode() {
+    try {
+        const raw = localStorage.getItem(PENDING_CODE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.code && (!parsed.ts || Date.now() - parsed.ts <= PENDING_CODE_TTL_MS)) {
+                return String(parsed.code);
+            }
+            localStorage.removeItem(PENDING_CODE_KEY);
+        }
+    } catch {}
+    try { return sessionStorage.getItem(PENDING_CODE_KEY) || ""; } catch { return ""; }
+}
+function clearPendingCode() {
+    try { localStorage.removeItem(PENDING_CODE_KEY); } catch {}
+    try { sessionStorage.removeItem(PENDING_CODE_KEY); } catch {}
+}
+
+function bindEnter(inputIds, onSubmit) {
+    inputIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                onSubmit();
+            }
+        });
+    });
 }
 
 function refreshModeBadgeText() {
@@ -1342,6 +1418,11 @@ function applyLanguage(lang, rerender = true, syncServer = false) {
             ? t("default_teaser")
             : (lastServerTeaserCs || t("default_teaser"));
     }
+
+    const mapEl = document.getElementById("map");
+    if (mapEl) mapEl.setAttribute("aria-label", t("map_aria"));
+    const regEl = document.getElementById("region-filter");
+    if (regEl) regEl.setAttribute("aria-label", t("region_aria"));
 
     refreshModeBadgeText();
     refreshLocateBtnText();
@@ -1563,7 +1644,7 @@ async function loadData() {
         const myFtf = spots.filter((s) => s.my_is_ftf).length;
         leaderboard = myCount > 0 ? [{
             player_id: "local",
-            nickname: localNick || "Ty (demo)",
+            nickname: localNick || t("lb_demo_me"),
             avatar_url: null,
             spots_count: myCount,
             gps_count: myGps,
@@ -1852,9 +1933,7 @@ function requestGpsCoords() {
 /* Auth Modal (Google Sign-In + Email/Password + Password Reset) */
 function openAuthModal(pendingCode) {
     stopQrScanner();
-    if (pendingCode) {
-        try { sessionStorage.setItem(PENDING_CODE_KEY, pendingCode); } catch {}
-    }
+    if (pendingCode) savePendingCode(pendingCode);
 
     let authMode = "login"; // "login" | "register" | "reset"
     setModalStatus("");
@@ -1879,7 +1958,7 @@ function openAuthModal(pendingCode) {
                 setModalStatus("");
                 renderAuthBody();
             });
-            document.getElementById("btn-reset-send").addEventListener("click", async () => {
+            const submitReset = async () => {
                 const email = document.getElementById("auth-email").value.trim();
                 if (!email || !email.includes("@")) {
                     setModalStatus(t("auth_bad_email"), "error");
@@ -1893,7 +1972,9 @@ function openAuthModal(pendingCode) {
                     return;
                 }
                 setModalStatus(t("auth_reset_sent"), "ok");
-            });
+            };
+            document.getElementById("btn-reset-send").addEventListener("click", submitReset);
+            bindEnter(["auth-email"], submitReset);
             document.getElementById("btn-auth-close").addEventListener("click", closeModal);
             return;
         }
@@ -1940,7 +2021,7 @@ function openAuthModal(pendingCode) {
             });
         }
 
-        document.getElementById("btn-email-submit").addEventListener("click", async () => {
+        const submitEmailAuth = async () => {
             const email = document.getElementById("auth-email").value.trim();
             const password = document.getElementById("auth-pass").value;
             const nickInput = document.getElementById("auth-nick");
@@ -1972,12 +2053,14 @@ function openAuthModal(pendingCode) {
             await loadData();
             closeModal();
 
-            const savedCode = sessionStorage.getItem(PENDING_CODE_KEY);
+            const savedCode = readPendingCode();
             if (savedCode) {
-                sessionStorage.removeItem(PENDING_CODE_KEY);
+                clearPendingCode();
                 openClaimModal(savedCode);
             }
-        });
+        };
+        document.getElementById("btn-email-submit").addEventListener("click", submitEmailAuth);
+        bindEnter(["auth-nick", "auth-email", "auth-pass"], submitEmailAuth);
 
         document.getElementById("btn-auth-close").addEventListener("click", closeModal);
     }
@@ -2000,7 +2083,7 @@ function openPasswordResetModal() {
         <button type="button" class="pill-btn" id="btn-close-new-pass" style="opacity:.7">${escapeHtml(t("close"))}</button>
     `;
 
-    document.getElementById("btn-save-new-pass").addEventListener("click", async () => {
+    const submitNewPass = async () => {
         const p1 = document.getElementById("new-pass-1").value;
         const p2 = document.getElementById("new-pass-2").value;
         if (p1.length < 6) {
@@ -2026,7 +2109,9 @@ function openPasswordResetModal() {
             await loadData();
         }
         setTimeout(() => closeModal(), 1200);
-    });
+    };
+    document.getElementById("btn-save-new-pass").addEventListener("click", submitNewPass);
+    bindEnter(["new-pass-1", "new-pass-2"], submitNewPass);
     document.getElementById("btn-close-new-pass").addEventListener("click", closeModal);
     backdrop.classList.add("is-open");
 }
@@ -2035,10 +2120,10 @@ function openPasswordResetModal() {
 function resizeAvatarFile(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error("Nepodařilo se načíst soubor."));
+        reader.onerror = () => reject(new Error(t("avatar_read_err")));
         reader.onload = () => {
             const img = new Image();
-            img.onerror = () => reject(new Error("Soubor není platný obrázek."));
+            img.onerror = () => reject(new Error(t("avatar_invalid_err")));
             img.onload = () => {
                 const size = 128;
                 const canvas = document.createElement("canvas");
@@ -2070,14 +2155,16 @@ function openProfileModal() {
             <button type="button" class="pill-btn primary" id="prof-save">${escapeHtml(t("prof_save_short"))}</button>
             <button type="button" class="pill-btn" id="prof-close" style="opacity:.7">${escapeHtml(t("close"))}</button>
         `;
-        document.getElementById("prof-save").addEventListener("click", () => {
+        const saveDemoNick = () => {
             const v = document.getElementById("prof-nick").value.trim();
             if (v.length < 2) { setModalStatus(t("prof_nick_short"), "error"); return; }
             localNick = v;
             setStorage(STORE_LOCAL_NICK, localNick);
             loadData();
             closeModal();
-        });
+        };
+        document.getElementById("prof-save").addEventListener("click", saveDemoNick);
+        bindEnter(["prof-nick"], saveDemoNick);
         document.getElementById("prof-close").addEventListener("click", closeModal);
         backdrop.classList.add("is-open");
         return;
@@ -2135,7 +2222,7 @@ function openProfileModal() {
         setModalStatus(t("prof_photo_clear"));
     });
 
-    document.getElementById("prof-save").addEventListener("click", async () => {
+    const saveOnlineProfile = async () => {
         const val = document.getElementById("prof-nick").value.trim();
         if (val.length < 2) { setModalStatus(t("prof_nick_short"), "error"); return; }
         setModalStatus(t("prof_saving"));
@@ -2145,14 +2232,16 @@ function openProfileModal() {
             p_clear_avatar: clearAvatarFlag
         });
         if (error || !data || !data.ok) {
-            setModalStatus((data && data.error) || (error && error.message) || t("prof_save_err"), "error");
+            setModalStatus(translateServerError((data && data.error) || (error && error.message), "prof_save_err"), "error");
             return;
         }
         currentProfile.nickname = data.nickname;
         currentProfile.avatar_url = data.avatar_url || null;
         await loadData();
         closeModal();
-    });
+    };
+    document.getElementById("prof-save").addEventListener("click", saveOnlineProfile);
+    bindEnter(["prof-nick"], saveOnlineProfile);
 
     document.getElementById("prof-logout").addEventListener("click", async () => {
         await sb.auth.signOut();
@@ -2332,7 +2421,7 @@ async function performClaim(rawCode, withGps) {
     }
 
     if (!result || !result.ok) {
-        setModalStatus((result && result.error) || t("claim_invalid"), "error");
+        setModalStatus(translateServerError(result && result.error, "claim_invalid"), "error");
         return;
     }
 
@@ -2524,16 +2613,18 @@ function renderShareCardCanvas(spot, isFtf, isGps, playerName) {
     drawSharePaw(ctx, W / 2, 295, 118, "rgba(242, 211, 43, 0.16)");
     drawSharePaw(ctx, W / 2, 295, 76, "#f2d32b");
 
-    // ZDOLÁNO pill
-    drawShareRoundRect(ctx, W / 2 - 190, 412, 380, 62, 31);
+    // ZDOLÁNO pill (dynamická šířka podle textu)
+    const pillText = t("share_card_pill");
+    ctx.font = "700 28px 'Inter', Arial, sans-serif";
+    const pillW = Math.max(380, Math.ceil(ctx.measureText(pillText).width) + 72);
+    drawShareRoundRect(ctx, W / 2 - pillW / 2, 412, pillW, 62, 31);
     ctx.fillStyle = "rgba(52, 211, 153, 0.16)";
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
     ctx.stroke();
     ctx.fillStyle = "#a7f3d0";
-    ctx.font = "700 28px 'Inter', Arial, sans-serif";
-    ctx.fillText(t("share_card_pill"), W / 2, 444);
+    ctx.fillText(pillText, W / 2, 444);
 
     // Spot name (auto-fit)
     const name = spot.name || "Paw Trail";
@@ -2707,6 +2798,7 @@ function openClaimModal(prefilledCode) {
     const getManualCode = () => (document.getElementById("claim-code") ? document.getElementById("claim-code").value : "");
     document.getElementById("btn-claim-gps").addEventListener("click", () => performClaim(getManualCode(), true));
     document.getElementById("btn-claim-plain").addEventListener("click", () => performClaim(getManualCode(), false));
+    bindEnter(["claim-code"], () => performClaim(getManualCode(), true));
     document.getElementById("btn-close-modal").addEventListener("click", closeModal);
 
     backdrop.classList.add("is-open");
@@ -2841,10 +2933,8 @@ if (IS_ONLINE && sb) {
             window.history.replaceState({}, "", cleanUrl);
         } catch {}
     } else {
-        try {
-            scannedCode = sessionStorage.getItem(PENDING_CODE_KEY) || "";
-            if (scannedCode && currentUser) sessionStorage.removeItem(PENDING_CODE_KEY);
-        } catch {}
+        scannedCode = readPendingCode();
+        if (scannedCode && currentUser) clearPendingCode();
     }
 
     if (scannedCode) {
