@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /lov/admin.html
+Disallow: /lov/supabase-setup.sql
+Disallow: /secret.html
+Disallow: /offline.html
+Disallow: /tisk/
+Disallow: /MatrixHub/

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060d18">
+<title>404 — KIGGS</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #060d18;
+    --card: rgba(14, 24, 42, 0.72);
+    --border: rgba(255, 255, 255, 0.10);
+    --border-accent: rgba(242, 211, 43, 0.42);
+    --text: #f5f7fb;
+    --muted: rgba(226, 232, 240, 0.68);
+    --accent: #f2d32b;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { color-scheme: dark; background: var(--bg); }
+
+body {
+    min-height: 100dvh;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 20% 20%, rgba(22, 58, 138, 0.34), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(242, 211, 43, 0.14), transparent 50%),
+        var(--bg);
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    -webkit-font-smoothing: antialiased;
+}
+
+.lang-switch {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(14, 24, 42, 0.78);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.lang-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.lang-btn:hover { color: var(--text); }
+.lang-btn.is-active { background: var(--accent); color: #060d18; }
+
+main {
+    width: 100%;
+    max-width: 420px;
+    padding: 36px 28px;
+    text-align: center;
+    border-radius: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.48);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.code {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 4rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    color: var(--accent);
+    text-shadow: 0 0 32px rgba(242, 211, 43, 0.28);
+}
+
+h1 {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+p {
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.55;
+    max-width: 34ch;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-accent);
+    background: rgba(255, 255, 255, 0.11);
+}
+
+.btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #060d18;
+}
+
+.btn.primary:hover {
+    background: #f8de4b;
+}
+</style>
+</head>
+<body>
+<div class="lang-switch" role="group" aria-label="Language switcher">
+    <button type="button" class="lang-btn is-active" data-lang="cs" aria-pressed="true">CZ</button>
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+</div>
+
+<main>
+    <div class="code" aria-hidden="true">404</div>
+    <h1 id="nf-title">Tahle stopa nikam nevede 🐾</h1>
+    <p id="nf-desc">Stránka, kterou hledáš, neexistuje nebo byla přesunuta.</p>
+    <div class="actions">
+        <a href="/" class="btn primary" id="nf-home">← Zpět na kiggs.cz</a>
+        <a href="/lov/" class="btn" id="nf-trail">🐾 Paw Trail</a>
+    </div>
+</main>
+
+<script>
+const LANG_KEY = "kiggs_lang";
+const COPY = {
+    cs: {
+        docTitle: "404 — Stránka nenalezena | KIGGS",
+        title: "Tahle stopa nikam nevede 🐾",
+        desc: "Stránka, kterou hledáš, neexistuje nebo byla přesunuta.",
+        home: "← Zpět na kiggs.cz"
+    },
+    en: {
+        docTitle: "404 — Page not found | KIGGS",
+        title: "This trail leads nowhere 🐾",
+        desc: "The page you are looking for doesn't exist or has been moved.",
+        home: "← Back to kiggs.cz"
+    }
+};
+
+function applyLang(lang, markDirty = false) {
+    const cur = lang === "en" ? "en" : "cs";
+    try {
+        localStorage.setItem(LANG_KEY, cur);
+        if (markDirty) localStorage.setItem("kiggs_lang_dirty", "1");
+    } catch {}
+    const c = COPY[cur];
+    document.documentElement.lang = cur;
+    document.title = c.docTitle;
+    document.getElementById("nf-title").textContent = c.title;
+    document.getElementById("nf-desc").textContent = c.desc;
+    document.getElementById("nf-home").textContent = c.home;
+    document.querySelectorAll(".lang-btn").forEach((b) => {
+        const active = b.dataset.lang === cur;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+    });
+}
+
+document.querySelectorAll(".lang-btn").forEach((b) => {
+    b.addEventListener("click", () => applyLang(b.dataset.lang, true));
+});
+
+let savedLang = "cs";
+try { if (localStorage.getItem(LANG_KEY) === "en") savedLang = "en"; } catch {}
+applyLang(savedLang, false);
+</script>
+</body>
+</html>
