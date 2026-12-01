@@ -67,8 +67,17 @@ button:hover {
 <body>
 <main>
     <h1>KIGGS</h1>
-    <p>Momentálně nejsi připojený k internetu. Zkus stránku znovu načíst.</p>
-    <button type="button" onclick="location.reload()">Zkusit znovu</button>
+    <p id="off-msg">Momentálně nejsi připojený k internetu. Zkus stránku znovu načíst.</p>
+    <button type="button" id="off-btn" onclick="location.reload()">Zkusit znovu</button>
 </main>
+<script>
+try {
+    if (localStorage.getItem("kiggs_lang") === "en") {
+        document.documentElement.lang = "en";
+        document.getElementById("off-msg").textContent = "You are currently offline. Please try reloading the page.";
+        document.getElementById("off-btn").textContent = "Try again";
+    }
+} catch {}
+</script>
 </body>
 </html>
