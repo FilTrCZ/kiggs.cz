@@ -698,6 +698,20 @@ body {
 }
 .lov-footer a { color: var(--muted); text-decoration: none; }
 .lov-footer a:hover { color: var(--accent); text-decoration: underline; }
+.topbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lang-switch {
+    display: inline-flex; align-items: center; padding: 3px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.lang-btn {
+    appearance: none; border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+    padding: 5px 9px; border-radius: 999px; cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.lang-btn:hover { color: var(--text); }
+.lang-btn.is-active { background: var(--accent); color: #060d18; }
 .is-hidden { display: none !important; }
 
 @media (max-width: 720px) {
@@ -713,22 +727,28 @@ body {
 
 <main class="wrap">
     <div class="topbar">
-        <a href="../index.html" class="back-btn">← Zpět na kiggs.cz</a>
+        <div class="topbar-left">
+            <a href="../index.html" class="back-btn" data-i18n="back_home">← Zpět na kiggs.cz</a>
+            <div class="lang-switch" role="group" aria-label="Language switcher">
+                <button type="button" class="lang-btn is-active" data-lang="cs" aria-pressed="true">CZ</button>
+                <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+        </div>
         <div class="topbar-actions is-hidden" id="game-top-actions">
-            <a href="admin.html" class="pill-btn is-hidden" id="admin-shortcut-btn" style="color:var(--accent);border-color:var(--border-accent);">⚙️ Velín</a>
-            <button type="button" class="pill-btn" id="how-to-play-btn">❓ Jak hrát</button>
+            <a href="admin.html" class="pill-btn is-hidden" id="admin-shortcut-btn" style="color:var(--accent);border-color:var(--border-accent);" data-i18n="btn_admin">⚙️ Velín</a>
+            <button type="button" class="pill-btn" id="how-to-play-btn" data-i18n="btn_how">❓ Jak hrát</button>
             <button type="button" class="pill-btn" id="account-btn">
                 <img class="user-avatar-sm" id="account-avatar" referrerpolicy="no-referrer" alt="">
                 <span id="account-label">🔑 Přihlásit / Registrace</span>
             </button>
-            <button type="button" class="pill-btn primary" id="open-scan-btn">📷 Skenovat QR</button>
+            <button type="button" class="pill-btn primary" id="open-scan-btn" data-i18n="btn_scan">📷 Skenovat QR</button>
         </div>
     </div>
 
     <!-- INITIAL LOADING STATE (prevents flash before lock check completes) -->
     <div class="boot-loader" id="boot-loader" aria-live="polite">
         <div class="boot-paw" aria-hidden="true">🐾</div>
-        <span>Načítám Paw Trail…</span>
+        <span data-i18n="loading">Načítám Paw Trail…</span>
     </div>
 
     <!-- LOCKED TEASER SCREEN -->
@@ -737,13 +757,13 @@ body {
         <h1>Paw <span>Trail</span></h1>
         <p style="font-weight:600;color:var(--accent);font-size:0.82rem;letter-spacing:0.12em;text-transform:uppercase;">Kiggs × Pobar</p>
         <p id="locked-message">Paw Trail (Kiggs × Pobar) startuje už brzy 🐾</p>
-        <a href="../index.html" class="pill-btn primary" style="margin-top:6px;">← Zpět na kiggs.cz</a>
+        <a href="../index.html" class="pill-btn primary" style="margin-top:6px;" data-i18n="back_home">← Zpět na kiggs.cz</a>
     </section>
 
     <div id="game-shell" class="is-hidden" style="display:flex;flex-direction:column;gap:18px;">
         <div class="admin-preview-banner is-hidden" id="admin-preview-banner">
-            <span>🔒 <strong>Režim náhledu pro admina</strong> — pro veřejnost je Paw Trail momentálně zamčený.</span>
-            <a href="admin.html" class="pill-btn" style="padding:6px 12px;font-size:0.78rem;color:var(--accent);border-color:var(--border-accent);">Otevřít Velín →</a>
+            <span id="admin-preview-text">🔒 <strong>Režim náhledu pro admina</strong> — pro veřejnost je Paw Trail momentálně zamčený.</span>
+            <a href="admin.html" class="pill-btn" style="padding:6px 12px;font-size:0.78rem;color:var(--accent);border-color:var(--border-accent);" data-i18n="open_admin">Otevřít Velín →</a>
         </div>
         <section class="hero">
             <div class="hero-top">
@@ -751,7 +771,7 @@ body {
                     <img class="hero-avatar" src="../images/pawtrail-logo.png" alt="Paw Trail" width="58" height="58">
                     <div>
                         <h1>Paw <span>Trail</span></h1>
-                        <div class="hero-sub">Kiggs × Pobar • Najdi naše QR nálepky na rozhlednách 🐾</div>
+                        <div class="hero-sub" data-i18n="hero_sub">Kiggs × Pobar • Najdi naše QR nálepky na rozhlednách 🐾</div>
                     </div>
                 </div>
                 <span class="mode-badge" id="mode-badge">Lokální demo režim</span>
@@ -759,7 +779,7 @@ body {
 
             <div class="progress-row">
                 <div class="progress-head">
-                    <span>Postup sbírky</span>
+                    <span data-i18n="progress_lbl">Postup sbírky</span>
                     <strong id="progress-text">0 / 0 rozhleden</strong>
                 </div>
                 <div class="progress-track">
@@ -769,28 +789,28 @@ body {
 
             <div class="stats-strip">
                 <div class="stat-tile">
-                    <div class="lbl">Nalezeno</div>
+                    <div class="lbl" data-i18n="stat_found">Nalezeno</div>
                     <div class="val accent" id="stat-found">0</div>
                 </div>
                 <div class="stat-tile">
-                    <div class="lbl">Ověřeno GPS</div>
+                    <div class="lbl" data-i18n="stat_gps">Ověřeno GPS</div>
                     <div class="val green" id="stat-gps">0</div>
                 </div>
                 <div class="stat-tile">
-                    <div class="lbl">FTF (První!)</div>
+                    <div class="lbl" data-i18n="stat_ftf">FTF (První!)</div>
                     <div class="val accent" id="stat-ftf">0</div>
                 </div>
                 <div class="stat-tile">
-                    <div class="lbl">Výškové metry</div>
+                    <div class="lbl" data-i18n="stat_elev">Výškové metry</div>
                     <div class="val" id="stat-elev">0 m</div>
                 </div>
             </div>
         </section>
 
         <div class="tabs" role="tablist">
-            <button type="button" class="tab-btn is-active" data-tab="spots" role="tab" aria-selected="true">🗺️ Rozhledny</button>
-            <button type="button" class="tab-btn" data-tab="leaderboard" role="tab" aria-selected="false">🏆 Žebříček</button>
-            <button type="button" class="tab-btn" data-tab="badges" role="tab" aria-selected="false">🎖️ Odznaky</button>
+            <button type="button" class="tab-btn is-active" data-tab="spots" role="tab" aria-selected="true" data-i18n="tab_spots">🗺️ Rozhledny</button>
+            <button type="button" class="tab-btn" data-tab="leaderboard" role="tab" aria-selected="false" data-i18n="tab_lb">🏆 Žebříček</button>
+            <button type="button" class="tab-btn" data-tab="badges" role="tab" aria-selected="false" data-i18n="tab_badges">🎖️ Odznaky</button>
         </div>
 
         <!-- VIEW 1: MAP & SPOTS -->
@@ -801,15 +821,15 @@ body {
 
             <div class="filters">
                 <div class="filter-group">
-                    <button type="button" class="filter-chip is-active" data-filter="all">Všechny</button>
-                    <button type="button" class="filter-chip" data-filter="found">Nalezené</button>
-                    <button type="button" class="filter-chip" data-filter="missing">Chybějící</button>
+                    <button type="button" class="filter-chip is-active" data-filter="all" data-i18n="filter_all">Všechny</button>
+                    <button type="button" class="filter-chip" data-filter="found" data-i18n="filter_found">Nalezené</button>
+                    <button type="button" class="filter-chip" data-filter="missing" data-i18n="filter_missing">Chybějící</button>
                 </div>
                 <button type="button" class="filter-chip" id="locate-me-btn">📍 Zobrazit vzdálenosti</button>
             </div>
 
             <div class="search-bar">
-                <input id="spot-search" type="search" placeholder="🔍 Hledat rozhlednu nebo oblast…" autocomplete="off">
+                <input id="spot-search" type="search" placeholder="🔍 Hledat rozhlednu nebo oblast…" data-i18n-placeholder="search_ph" autocomplete="off">
                 <select id="region-filter" aria-label="Filtr podle kraje">
                     <option value="all">Všechny oblasti</option>
                 </select>
@@ -821,8 +841,8 @@ body {
         <!-- VIEW 2: LEADERBOARD -->
         <section class="view" id="view-leaderboard">
             <div class="panel">
-                <div class="notice-box" id="lb-demo-notice" style="display:none;">
-                    <strong>Lokální demo režim:</strong> Žebříček zatím ukazuje jen tvoje lokální nálezy v tomto zařízení. Po připojení online serveru se automaticky přepne na živý žebříček všech hráčů a FTF.
+                <div class="notice-box" id="lb-demo-notice" style="display:none;" data-i18n="lb_demo_notice">
+                    Lokální demo režim: Žebříček zatím ukazuje jen tvoje lokální nálezy v tomto zařízení.
                 </div>
                 <div class="lb-list" id="lb-list"></div>
             </div>
@@ -837,7 +857,7 @@ body {
 
         <footer class="lov-footer">
             <span>© 2026 Paw Trail • Kiggs × Pobar</span>
-            <a href="soukromi.html">Ochrana soukromí</a>
+            <a href="soukromi.html" data-i18n="privacy_link">Ochrana soukromí</a>
         </footer>
     </div>
 </main>
@@ -870,12 +890,465 @@ const sb = IS_ONLINE ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABA
 const STORE_LOCAL_NICK = "kiggs_lov_nickname";
 const STORE_LOCAL_CLAIMS = "kiggs_lov_local_claims";
 const PENDING_CODE_KEY = "kiggs_pending_code";
+const LANG_KEY = "kiggs_lang";
+const LANG_DIRTY_KEY = "kiggs_lang_dirty";
 
 function getStorage(key, fallback) {
     try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
 }
 function setStorage(key, val) {
     try { localStorage.setItem(key, val); } catch {}
+}
+
+let currentLang = getStorage(LANG_KEY, "cs") === "en" ? "en" : "cs";
+let lastServerTeaserCs = "";
+let lastConnectionState = "demo"; // "online" | "offline" | "sync_err" | "connecting" | "demo"
+let locateState = "idle"; // "idle" | "loading" | "on" | "error"
+
+const I18N = {
+    cs: {
+        back_home: "← Zpět na kiggs.cz",
+        btn_admin: "⚙️ Velín",
+        btn_how: "❓ Jak hrát",
+        btn_scan: "📷 Skenovat QR",
+        loading: "Načítám Paw Trail…",
+        open_admin: "Otevřít Velín →",
+        admin_preview_html: "🔒 <strong>Režim náhledu pro admina</strong> — pro veřejnost je Paw Trail momentálně zamčený.",
+        hero_sub: "Kiggs × Pobar • Najdi naše QR nálepky na rozhlednách 🐾",
+        progress_lbl: "Postup sbírky",
+        progress_val: "{found} / {total} rozhleden",
+        stat_found: "Nalezeno",
+        stat_gps: "Ověřeno GPS",
+        stat_ftf: "FTF (První!)",
+        stat_elev: "Výškové metry",
+        tab_spots: "🗺️ Rozhledny",
+        tab_lb: "🏆 Žebříček",
+        tab_badges: "🎖️ Odznaky",
+        filter_all: "Všechny",
+        filter_found: "Nalezené",
+        filter_missing: "Chybějící",
+        locate_idle: "📍 Zobrazit vzdálenosti",
+        locate_loading: "📍 Hledám polohu…",
+        locate_on: "📍 Vzdálenosti zapnuty",
+        locate_err: "📍 GPS nedostupné",
+        search_ph: "🔍 Hledat rozhlednu nebo oblast…",
+        all_regions: "Všechny oblasti ({n})",
+        lb_demo_notice: "Lokální demo režim: Žebříček zatím ukazuje jen tvoje lokální nálezy v tomto zařízení.",
+        privacy_link: "Ochrana soukromí",
+        default_teaser: "Paw Trail (Kiggs × Pobar) startuje už brzy 🐾",
+        login_btn: "🔑 Přihlásit / Registrace",
+        demo_nick_btn: "Přezdívka (demo)",
+        mode_online_sync: "Online • Synchronizováno",
+        mode_online_anon: "Online • Nepřihlášen",
+        mode_connecting: "Připojuji se…",
+        mode_offline: "Offline • Bez připojení",
+        mode_sync_err: "Chyba synchronizace",
+        mode_demo: "Lokální demo režim",
+        mode_online_title: "Připojeno k serveru — klikni pro obnovení",
+        mode_offline_title: "Klikni pro kontrolu připojení",
+        no_spots_filter: "Tomuto filtru zatím neodpovídá žádná rozhledna.",
+        spot_found: "✓ Nalezeno",
+        spot_waiting: "Čeká na objevení",
+        spot_gps: "📍 Ověřeno GPS",
+        spot_your_ftf: "🥇 Tvůj FTF",
+        spot_ftf_by: "🥇 FTF: {name}",
+        spot_ftf_open: "✨ FTF volné!",
+        spot_unlocked_fallback: "Rozhledna odemčena!",
+        spot_hint_fallback: "Hledej nálepku Paw Trail přímo u rozhledny.",
+        spot_locked_popup: "🔒 Zamčeno — naskenuj nálepku na místě",
+        spot_share: "📤 Sdílet",
+        spot_finders: "Nálezců celkem: {n}",
+        spot_click_map: "Klikni pro zobrazení na mapě",
+        lb_empty: "Zatím tu nikdo není — naskenuj první rozhlednu a získej FTF! 🐾",
+        lb_you: " (ty)",
+        lb_sub: "FTF: {ftf}× • Ověřeno GPS: {gps}× • Klikni pro detail",
+        lb_title: "Zobrazit zdolání hráče",
+        b1_t: "První tlapka", b1_d: "Najdi svou první rozhlednu s nálepkou Paw Trail.",
+        b2_t: "Poctivý stopař", b2_d: "Získej alespoň jednou zlatý odznak Ověřeno GPS.",
+        b3_t: "První na vrcholu (FTF)", b3_d: "Buď úplně první nálezce některé z rozhleden.",
+        b4_t: "Horský vlk", b4_d: "Nasbírej rozhledny s celkovou výškou alespoň 1 000 m.",
+        b5_t: "Smečka v pohybu", b5_d: "Odemkni alespoň 3 různé rozhledny.",
+        b6_t: "Král obzorů", b6_d: "Najdi všechny dostupné rozhledny v kolekci.",
+        close: "Zavřít",
+        auth_reset_title: "🔑 Obnovení hesla",
+        auth_reset_desc: "Zadej e-mail svého účtu a pošleme ti bezpečný odkaz pro nastavení nového hesla.",
+        auth_email_lbl: "E-mail účtu",
+        auth_reset_send: "Odeslat odkaz na e-mail",
+        auth_back_login: "← Zpět na přihlášení",
+        auth_bad_email: "Zadej prosím platný e-mail.",
+        auth_reset_sending: "Odesílám odkaz pro obnovení hesla…",
+        auth_reset_sent: "✓ Odkaz pro změnu hesla byl odeslán na tvůj e-mail (mrkni případně i do spamu).",
+        auth_pending_title: "🐾 Přihlas se pro uložení rozhledny",
+        auth_reg_title: "Registrace do Paw Trail",
+        auth_login_title: "Přihlášení / Registrace",
+        auth_desc: "Tvůj postup se synchronizuje mezi mobilem i PC a nemusíš pokaždé vyplňovat přezdívku.",
+        auth_google: "Pokračovat přes Google",
+        auth_or_email: "nebo e-mailem",
+        auth_nick_lbl: "Přezdívka do žebříčku",
+        auth_nick_ph: "např. Vlk_Brno",
+        auth_email: "E-mail",
+        auth_pass: "Heslo",
+        auth_pass_ph: "alespoň 6 znaků",
+        auth_create: "Vytvořit účet",
+        auth_signin: "Přihlásit se e-mailem",
+        auth_have_acc: "Už účet mám — přihlásit se",
+        auth_no_acc: "Nemám účet — registrovat se",
+        auth_forgot: "Zapomenuté heslo?",
+        auth_bad_creds_input: "Zadej platný e-mail a heslo (alespoň 6 znaků).",
+        auth_creating: "Vytvářím účet…",
+        auth_signing: "Přihlašuji…",
+        auth_confirm_email: "Účet vytvořen! Potvrď prosím odkaz v e-mailu a pak se přihlas.",
+        auth_invalid_creds: "Neplatný e-mail nebo heslo.",
+        newpass_title: "🔐 Nastavit nové heslo",
+        newpass_desc: "Zadej nové heslo ke svému účtu Paw Trail (alespoň 6 znaků).",
+        newpass_1: "Nové heslo",
+        newpass_2: "Potvrzení nového hesla",
+        newpass_2_ph: "zopakuj heslo",
+        newpass_save: "Uložit nové heslo",
+        newpass_short: "Heslo musí mít alespoň 6 znaků.",
+        newpass_mismatch: "Hesla se neshodují.",
+        newpass_saving: "Ukládám nové heslo…",
+        newpass_ok: "✓ Nové heslo je uloženo a jsi přihlášený!",
+        prof_demo_title: "Tvoje přezdívka (demo)",
+        prof_demo_desc: "V online režimu si můžeš nastavit vlastní profilovou fotku i přezdívku.",
+        prof_nick: "Přezdívka",
+        prof_save_short: "Uložit",
+        prof_nick_short: "Přezdívka musí mít alespoň 2 znaky.",
+        prof_title: "Tvůj profil Paw Trail",
+        prof_desc: "Přihlášen jako {email}. Fotka i přezdívka se zobrazují v žebříčku.",
+        prof_pick_avatar: "📷 Nahrát vlastní fotku",
+        prof_clear_avatar: "Smazat fotku",
+        prof_nick_lb: "Přezdívka v žebříčku",
+        prof_save: "Uložit profil",
+        prof_logout: "Odhlásit se",
+        prof_photo_ready: "Fotka připravena — klikni na Uložit profil.",
+        prof_photo_clear: "Fotka bude odstraněna po uložení profilu.",
+        prof_saving: "Ukládám profil…",
+        prof_save_err: "Nepodařilo se uložit.",
+        cam_start: "📷 Spustit QR čtečku",
+        cam_stop: "⏹ Zastavit kameru",
+        cam_starting: "Spouštím kameru…",
+        cam_aim: "Namiř kameru na QR kód nálepky Paw Trail…",
+        cam_no_access: "Přístup ke kameře byl zamítnut nebo není dostupný. Naskenuj QR běžným foťákem telefonu, nebo zadej kód ručně níže.",
+        cam_no_api: "Prohlížeč nemá přístup ke kameře — naskenuj QR běžným foťákem telefonu nebo zadej kód ručně níže.",
+        cam_no_lib: "Čtečka QR se nenačetla — naskenuj QR foťákem telefonu nebo zadej kód ručně níže.",
+        claim_need_code: "Zadej záložní kód z nálepky nebo vlož odkaz z QR.",
+        claim_gps_loading: "Zjišťuji přesnou GPS polohu…",
+        claim_checking: "Ověřuji kód rozhledny…",
+        claim_conn_err: "Chyba spojení se serverem.",
+        claim_invalid: "Neplatný kód.",
+        claim_unknown: "Tento kód nepatří žádné známé rozhledně.",
+        claim_demo_name: "Stopař (demo)",
+        claim_your_account: "tvůj účet",
+        claim_ftf_win: "🥇 První nálezce (FTF)!",
+        claim_gps_win: "📍 Ověřeno GPS",
+        claim_gps_far: "GPS mimo okruh ({dist}) — odemčeno bez GPS odznaku.",
+        claim_already: "Už máš: {name}",
+        claim_unlocked: "🎉 Odemčeno: {name}!",
+        claim_saved_fallback: "Skvělá práce, rozhledna je zapsaná ve tvém pasu!",
+        claim_saved_status: "Rozhledna zapsána do tvého účtu 🐾",
+        claim_share_btn: "📤 Sdílet úlovek",
+        claim_show_map: "Zobrazit na mapě",
+        claim_loaded_title: "🐾 QR nálepka načtena!",
+        claim_loaded_desc: "Zapisuji na účet „{name}“. Chceš ověřit polohu přes GPS pro zlatý odznak?",
+        claim_unlock_gps: "📍 Odemknout + Ověřit GPS",
+        claim_unlock_plain: "Odemknout bez GPS",
+        claim_scan_title: "📷 Naskenuj QR nálepku",
+        claim_scan_desc: "Přihlášen jako „{name}“. Namiř kameru na QR kód nálepky Paw Trail — nebo zadej 12místný kód zpod QR ručně.",
+        claim_scan_tip: "💡 Tip: Nálepku můžeš naskenovat i přímo běžným foťákem v telefonu.",
+        claim_manual_toggle: "⌨️ Zadat kód z nálepky ručně",
+        claim_manual_lbl: "Záložní kód zpod QR (nebo celý odkaz)",
+        claim_manual_ph: "např. K7M4-X9P2-R8TQ",
+        how_title: "❓ Jak hrát Paw Trail",
+        how_desc: "Lov rozhleden Kiggs × Pobar — jednoduchá hra v terénu pro radost z výletů.",
+        how_s1_t: "Vyber rozhlednu z mapy",
+        how_s1_d: "Použij tlačítko Mapy.cz nebo Google Maps na kartě a vyraz na výlet. Každá rozhledna má krátkou nápovědu, kde hledat.",
+        how_s2_t: "Naskenuj QR nálepku (nebo opiš kód)",
+        how_s2_d: "Přímo u rozhledny najdi žluto-černou nálepku Paw Trail a naskenuj QR foťákem v telefonu. Pokud foťák QR nepřečte, stačí ručně opsat 12místný záložní kód vytištěný pod QR kódem.",
+        how_s3_t: "Sbírej GPS odznaky & FTF",
+        how_s3_d: "📍 <strong>Ověřeno GPS</strong> získáš potvrzením polohy do 300 m od rozhledny. 🥇 <strong>FTF (First To Find)</strong> patří úplně prvnímu nálezci dané rozhledny!",
+        how_ok: "Rozumím, jdu lovit 🐾",
+        pl_loading: "Načítám zdolané rozhledny…",
+        pl_stats: "{spots} rozhleden • 🥇 FTF: {ftf}× • 📍 GPS: {gps}×",
+        pl_err: "Seznam rozhleden hráče se teď nepodařilo načíst.",
+        pl_empty: "Tento hráč zatím nemá žádné zapsané rozhledny.",
+        share_title: "📤 Sdílet úlovek",
+        share_desc: "Sdílej kartu rovnou do Instagram Stories, WhatsAppu nebo Telegramu!",
+        share_alt: "Sdílecí karta Paw Trail",
+        share_native: "📤 Sdílet (Stories / Chat)",
+        share_dl: "⬇ Stáhnout obrázek PNG",
+        share_no_native: "Přímé sdílení obrázku tento prohlížeč nepodporuje — klikni na Stáhnout obrázek PNG.",
+        share_card_pill: "✓  ROZHLEDNA ZDOLÁNA",
+        share_card_ftf: "🥇 PRVNÍ NÁLEZCE (FTF)",
+        share_card_gps: "📍 OVĚŘENO GPS",
+        share_card_catch: "🐾 PAW TRAIL ÚLOVEK",
+        share_card_player: "Stopař: {name}",
+        share_card_elev_unit: "m n. m.",
+        share_text: "Zdolal jsem {name} ({elev} m) v Paw Trail (Kiggs × Pobar)! 🐾 https://kiggs.cz/lov/"
+    },
+    en: {
+        back_home: "← Back to kiggs.cz",
+        btn_admin: "⚙️ Admin",
+        btn_how: "❓ How to play",
+        btn_scan: "📷 Scan QR",
+        loading: "Loading Paw Trail…",
+        open_admin: "Open Admin →",
+        admin_preview_html: "🔒 <strong>Admin preview mode</strong> — Paw Trail is currently locked for the public.",
+        hero_sub: "Kiggs × Pobar • Find our QR stickers on lookout towers 🐾",
+        progress_lbl: "Collection progress",
+        progress_val: "{found} / {total} towers",
+        stat_found: "Found",
+        stat_gps: "GPS verified",
+        stat_ftf: "FTF (First!)",
+        stat_elev: "Total elevation",
+        tab_spots: "🗺️ Towers",
+        tab_lb: "🏆 Leaderboard",
+        tab_badges: "🎖️ Badges",
+        filter_all: "All",
+        filter_found: "Found",
+        filter_missing: "Missing",
+        locate_idle: "📍 Show distances",
+        locate_loading: "📍 Locating…",
+        locate_on: "📍 Distances on",
+        locate_err: "📍 GPS unavailable",
+        search_ph: "🔍 Search tower or region…",
+        all_regions: "All regions ({n})",
+        lb_demo_notice: "Local demo mode: Leaderboard shows only your local finds on this device.",
+        privacy_link: "Privacy Policy",
+        default_teaser: "Paw Trail (Kiggs × Pobar) is launching soon 🐾",
+        login_btn: "🔑 Sign in / Register",
+        demo_nick_btn: "Nickname (demo)",
+        mode_online_sync: "Online • Synced",
+        mode_online_anon: "Online • Signed out",
+        mode_connecting: "Connecting…",
+        mode_offline: "Offline • No connection",
+        mode_sync_err: "Sync error",
+        mode_demo: "Local demo mode",
+        mode_online_title: "Connected to server — click to refresh",
+        mode_offline_title: "Click to check connection",
+        no_spots_filter: "No lookout tower matches this filter yet.",
+        spot_found: "✓ Found",
+        spot_waiting: "Waiting to be found",
+        spot_gps: "📍 GPS verified",
+        spot_your_ftf: "🥇 Your FTF",
+        spot_ftf_by: "🥇 FTF: {name}",
+        spot_ftf_open: "✨ FTF open!",
+        spot_unlocked_fallback: "Lookout tower unlocked!",
+        spot_hint_fallback: "Look for the Paw Trail sticker near the tower.",
+        spot_locked_popup: "🔒 Locked — scan the sticker on site",
+        spot_share: "📤 Share",
+        spot_finders: "Total finders: {n}",
+        spot_click_map: "Click to show on map",
+        lb_empty: "Nobody here yet — scan the first tower and claim FTF! 🐾",
+        lb_you: " (you)",
+        lb_sub: "FTF: {ftf}× • GPS verified: {gps}× • Click for details",
+        lb_title: "View player's finds",
+        b1_t: "First Paw", b1_d: "Find your first lookout tower with a Paw Trail sticker.",
+        b2_t: "Honest Tracker", b2_d: "Earn the gold GPS Verified badge at least once.",
+        b3_t: "First To Find (FTF)", b3_d: "Be the very first person to unlock a tower.",
+        b4_t: "Mountain Wolf", b4_d: "Collect towers totaling at least 1,000 m of elevation.",
+        b5_t: "Pack On The Move", b5_d: "Unlock at least 3 different lookout towers.",
+        b6_t: "King of Horizons", b6_d: "Find every available lookout tower in the collection.",
+        close: "Close",
+        auth_reset_title: "🔑 Password reset",
+        auth_reset_desc: "Enter your account email and we'll send you a secure link to set a new password.",
+        auth_email_lbl: "Account email",
+        auth_reset_send: "Send reset link",
+        auth_back_login: "← Back to sign in",
+        auth_bad_email: "Please enter a valid email address.",
+        auth_reset_sending: "Sending password reset link…",
+        auth_reset_sent: "✓ Password reset link sent to your email (check spam if you don't see it).",
+        auth_pending_title: "🐾 Sign in to save this tower",
+        auth_reg_title: "Register for Paw Trail",
+        auth_login_title: "Sign in / Register",
+        auth_desc: "Your progress syncs across phone and PC so you never lose your unlocked towers.",
+        auth_google: "Continue with Google",
+        auth_or_email: "or with email",
+        auth_nick_lbl: "Leaderboard nickname",
+        auth_nick_ph: "e.g. Wolf_Brno",
+        auth_email: "Email",
+        auth_pass: "Password",
+        auth_pass_ph: "at least 6 characters",
+        auth_create: "Create account",
+        auth_signin: "Sign in with email",
+        auth_have_acc: "I already have an account — sign in",
+        auth_no_acc: "No account yet — register",
+        auth_forgot: "Forgot password?",
+        auth_bad_creds_input: "Enter a valid email and password (at least 6 characters).",
+        auth_creating: "Creating account…",
+        auth_signing: "Signing in…",
+        auth_confirm_email: "Account created! Please confirm the link in your email and then sign in.",
+        auth_invalid_creds: "Invalid email or password.",
+        newpass_title: "🔐 Set a new password",
+        newpass_desc: "Enter a new password for your Paw Trail account (at least 6 characters).",
+        newpass_1: "New password",
+        newpass_2: "Confirm new password",
+        newpass_2_ph: "repeat password",
+        newpass_save: "Save new password",
+        newpass_short: "Password must be at least 6 characters long.",
+        newpass_mismatch: "Passwords do not match.",
+        newpass_saving: "Saving new password…",
+        newpass_ok: "✓ New password saved — you are signed in!",
+        prof_demo_title: "Your nickname (demo)",
+        prof_demo_desc: "In online mode you can upload your own profile photo and customize your nickname.",
+        prof_nick: "Nickname",
+        prof_save_short: "Save",
+        prof_nick_short: "Nickname must be at least 2 characters long.",
+        prof_title: "Your Paw Trail profile",
+        prof_desc: "Signed in as {email}. Your photo and nickname appear on the leaderboard.",
+        prof_pick_avatar: "📷 Upload custom photo",
+        prof_clear_avatar: "Remove photo",
+        prof_nick_lb: "Leaderboard nickname",
+        prof_save: "Save profile",
+        prof_logout: "Sign out",
+        prof_photo_ready: "Photo ready — click Save profile.",
+        prof_photo_clear: "Photo will be removed after saving.",
+        prof_saving: "Saving profile…",
+        prof_save_err: "Failed to save profile.",
+        cam_start: "📷 Start QR scanner",
+        cam_stop: "⏹ Stop camera",
+        cam_starting: "Starting camera…",
+        cam_aim: "Point your camera at the Paw Trail QR sticker…",
+        cam_no_access: "Camera access denied or unavailable. Scan the QR with your phone's camera app, or enter the code manually below.",
+        cam_no_api: "Browser has no camera access — scan the QR with your phone's camera app or enter the code manually below.",
+        cam_no_lib: "QR scanner failed to load — scan the QR with your phone's camera app or enter the code manually below.",
+        claim_need_code: "Enter the backup code from the sticker or paste the QR link.",
+        claim_gps_loading: "Getting your GPS location…",
+        claim_checking: "Verifying tower code…",
+        claim_conn_err: "Server connection error.",
+        claim_invalid: "Invalid code.",
+        claim_unknown: "This code does not match any known lookout tower.",
+        claim_demo_name: "Tracker (demo)",
+        claim_your_account: "your account",
+        claim_ftf_win: "🥇 First To Find (FTF)!",
+        claim_gps_win: "📍 GPS verified",
+        claim_gps_far: "GPS outside range ({dist}) — unlocked without GPS badge.",
+        claim_already: "Already unlocked: {name}",
+        claim_unlocked: "🎉 Unlocked: {name}!",
+        claim_saved_fallback: "Awesome hike! This lookout tower is now in your passport.",
+        claim_saved_status: "Tower saved to your account 🐾",
+        claim_share_btn: "📤 Share catch",
+        claim_show_map: "Show on map",
+        claim_loaded_title: "🐾 QR sticker scanned!",
+        claim_loaded_desc: "Saving to account “{name}”. Want to verify your GPS location for the gold badge?",
+        claim_unlock_gps: "📍 Unlock + Verify GPS",
+        claim_unlock_plain: "Unlock without GPS",
+        claim_scan_title: "📷 Scan a QR sticker",
+        claim_scan_desc: "Signed in as “{name}”. Point your camera at the Paw Trail QR code — or enter the 12-character code printed below the QR.",
+        claim_scan_tip: "💡 Tip: You can also scan the sticker directly with your phone's built-in camera app.",
+        claim_manual_toggle: "⌨️ Enter sticker code manually",
+        claim_manual_lbl: "Backup code below QR (or full QR link)",
+        claim_manual_ph: "e.g. K7M4-X9P2-R8TQ",
+        how_title: "❓ How to play Paw Trail",
+        how_desc: "Lookout tower hunt by Kiggs × Pobar — an outdoor game for fun hikes.",
+        how_s1_t: "Pick a tower on the map",
+        how_s1_d: "Use the Mapy.cz or Google Maps button on any card to navigate there. Every tower has a short hint where to look.",
+        how_s2_t: "Scan the QR sticker (or enter the code)",
+        how_s2_d: "At the tower, find the yellow-and-black Paw Trail sticker and scan it with your phone's camera. If the camera can't read it, just type the 12-character backup code printed below the QR.",
+        how_s3_t: "Collect GPS badges & FTF",
+        how_s3_d: "📍 <strong>GPS verified</strong> is awarded within 300 m of the tower. 🥇 <strong>FTF (First To Find)</strong> belongs to the very first person to find that tower!",
+        how_ok: "Got it, let's hunt 🐾",
+        pl_loading: "Loading unlocked towers…",
+        pl_stats: "{spots} towers • 🥇 FTF: {ftf}× • 📍 GPS: {gps}×",
+        pl_err: "Could not load this player's towers right now.",
+        pl_empty: "This player hasn't unlocked any towers yet.",
+        share_title: "📤 Share catch",
+        share_desc: "Share your card straight to Instagram Stories, WhatsApp or Telegram!",
+        share_alt: "Paw Trail share card",
+        share_native: "📤 Share (Stories / Chat)",
+        share_dl: "⬇ Download PNG image",
+        share_no_native: "Direct image sharing isn't supported in this browser — tap Download PNG image instead.",
+        share_card_pill: "✓  TOWER CONQUERED",
+        share_card_ftf: "🥇 FIRST TO FIND (FTF)",
+        share_card_gps: "📍 GPS VERIFIED",
+        share_card_catch: "🐾 PAW TRAIL CATCH",
+        share_card_player: "Tracker: {name}",
+        share_card_elev_unit: "m a.s.l.",
+        share_text: "I conquered {name} ({elev} m) on Paw Trail (Kiggs × Pobar)! 🐾 https://kiggs.cz/lov/"
+    }
+};
+
+function t(key, vars) {
+    const dict = I18N[currentLang] || I18N.cs;
+    let str = dict[key] ?? I18N.cs[key] ?? key;
+    if (vars) {
+        Object.keys(vars).forEach((k) => {
+            str = str.replaceAll(`{${k}}`, String(vars[k] ?? ""));
+        });
+    }
+    return str;
+}
+
+function refreshModeBadgeText() {
+    const modeBadge = document.getElementById("mode-badge");
+    if (!modeBadge) return;
+    if (lastConnectionState === "online") {
+        modeBadge.textContent = currentUser ? t("mode_online_sync") : t("mode_online_anon");
+        modeBadge.title = t("mode_online_title");
+    } else if (lastConnectionState === "connecting") {
+        modeBadge.textContent = t("mode_connecting");
+    } else if (lastConnectionState === "offline") {
+        modeBadge.textContent = t("mode_offline");
+        modeBadge.title = t("mode_offline_title");
+    } else if (lastConnectionState === "sync_err") {
+        modeBadge.textContent = t("mode_sync_err");
+    } else {
+        modeBadge.textContent = t("mode_demo");
+    }
+}
+
+function refreshLocateBtnText() {
+    const btn = document.getElementById("locate-me-btn");
+    if (!btn) return;
+    const mapTxt = { idle: "locate_idle", loading: "locate_loading", on: "locate_on", error: "locate_err" };
+    btn.textContent = t(mapTxt[locateState] || "locate_idle");
+}
+
+function applyLanguage(lang, rerender = true, syncServer = false) {
+    currentLang = lang === "en" ? "en" : "cs";
+    setStorage(LANG_KEY, currentLang);
+    document.documentElement.lang = currentLang;
+
+    if (syncServer) {
+        if (IS_ONLINE && currentUser && sb) {
+            setStorage(LANG_DIRTY_KEY, "");
+            if (currentProfile) currentProfile.preferred_lang = currentLang;
+            sb.rpc("set_my_language", { p_lang: currentLang })
+                .then(({ error }) => { if (error) setStorage(LANG_DIRTY_KEY, "1"); })
+                .catch(() => setStorage(LANG_DIRTY_KEY, "1"));
+        } else {
+            setStorage(LANG_DIRTY_KEY, "1");
+        }
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((b) => {
+        const active = b.dataset.lang === currentLang;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+    });
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+    });
+
+    const previewTxt = document.getElementById("admin-preview-text");
+    if (previewTxt) previewTxt.innerHTML = t("admin_preview_html");
+
+    const lockedMsg = document.getElementById("locked-message");
+    if (lockedMsg) {
+        lockedMsg.textContent = currentLang === "en"
+            ? t("default_teaser")
+            : (lastServerTeaserCs || t("default_teaser"));
+    }
+
+    refreshModeBadgeText();
+    refreshLocateBtnText();
+    updateAccountButton();
+    if (rerender && !document.getElementById("game-shell").classList.contains("is-hidden")) {
+        renderAll();
+    }
 }
 
 let currentUser = null;      // { id, email }
@@ -922,7 +1395,7 @@ function formatDistance(m) {
 
 function formatDate(iso) {
     if (!iso) return "";
-    try { return new Date(iso).toLocaleDateString("cs-CZ", { day: "numeric", month: "short", year: "numeric" }); }
+    try { return new Date(iso).toLocaleDateString(currentLang === "en" ? "en-GB" : "cs-CZ", { day: "numeric", month: "short", year: "numeric" }); }
     catch { return ""; }
 }
 
@@ -954,7 +1427,24 @@ async function syncOnlineSession() {
             sb.rpc("admin_check", {})
         ]);
         if (profRes.data && profRes.data.ok) {
-            currentProfile = { nickname: profRes.data.nickname, avatar_url: profRes.data.avatar_url || null };
+            const dbLang = profRes.data.preferred_lang === "en" ? "en" : "cs";
+            currentProfile = {
+                nickname: profRes.data.nickname,
+                avatar_url: profRes.data.avatar_url || null,
+                preferred_lang: dbLang
+            };
+            const isDirty = getStorage(LANG_DIRTY_KEY, "") === "1";
+            if (isDirty) {
+                setStorage(LANG_DIRTY_KEY, "");
+                if (currentLang !== dbLang) {
+                    currentProfile.preferred_lang = currentLang;
+                    sb.rpc("set_my_language", { p_lang: currentLang })
+                        .then(({ error }) => { if (error) setStorage(LANG_DIRTY_KEY, "1"); })
+                        .catch(() => setStorage(LANG_DIRTY_KEY, "1"));
+                }
+            } else if (dbLang !== currentLang) {
+                applyLanguage(dbLang, !document.getElementById("game-shell").classList.contains("is-hidden"), false);
+            }
         }
         isCurrentUserAdmin = Boolean(admRes.data && admRes.data.ok);
         if (adminBtn) {
@@ -975,7 +1465,7 @@ function updateAccountButton() {
     if (!IS_ONLINE) {
         avatar.src = DEFAULT_AVATAR_SVG;
         avatar.style.display = "block";
-        label.textContent = localNick || "Přezdívka (demo)";
+        label.textContent = localNick || t("demo_nick_btn");
         return;
     }
     if (currentUser && currentProfile) {
@@ -984,7 +1474,7 @@ function updateAccountButton() {
         label.textContent = currentProfile.nickname;
     } else {
         avatar.style.display = "none";
-        label.textContent = "🔑 Přihlásit / Registrace";
+        label.textContent = t("login_btn");
     }
 }
 
@@ -1017,7 +1507,8 @@ async function loadData() {
 
     if (IS_ONLINE) {
         lbNotice.style.display = "none";
-        modeBadge.textContent = "Připojuji se…";
+        lastConnectionState = "connecting";
+        refreshModeBadgeText();
         try {
             const [sRes, lbRes] = await Promise.all([
                 sb.rpc("get_public_spots", { p_player_id: currentUser ? currentUser.id : null }),
@@ -1025,7 +1516,7 @@ async function loadData() {
             ]);
             if (sRes.error || lbRes.error) {
                 const rpcErr = sRes.error || lbRes.error;
-                const msg = (rpcErr && rpcErr.message) || "Chyba serveru";
+                const msg = (rpcErr && rpcErr.message) || "Server error";
                 console.warn("[PawTrail RPC error]", { spotsErr: sRes.error, lbErr: lbRes.error });
                 throw new Error(msg);
             }
@@ -1033,20 +1524,22 @@ async function loadData() {
             reconnectAttempt = 0;
             spots = Array.isArray(sRes.data) ? sRes.data : [];
             leaderboard = Array.isArray(lbRes.data) ? lbRes.data : [];
-            modeBadge.textContent = currentUser ? "Online • Synchronizováno" : "Online • Nepřihlášen";
-            modeBadge.title = "Připojeno k serveru — klikni pro obnovení";
+            lastConnectionState = "online";
+            refreshModeBadgeText();
             modeBadge.classList.add("is-online");
         } catch (err) {
             const errMsg = (err && err.message) || "";
             console.warn("[PawTrail loadData]", err);
             const isNetErr = navigator.onLine === false || /fetch|network|offline|timeout/i.test(errMsg);
-            modeBadge.textContent = isNetErr ? "Offline • Bez připojení" : "Chyba synchronizace";
-            modeBadge.title = errMsg ? `Důvod: ${errMsg} (klikni pro opakování)` : "Klikni pro kontrolu připojení";
+            lastConnectionState = isNetErr ? "offline" : "sync_err";
+            refreshModeBadgeText();
+            if (errMsg) modeBadge.title = `${errMsg}`;
             modeBadge.classList.remove("is-online");
             scheduleReconnect();
         }
     } else {
-        modeBadge.textContent = "Lokální demo režim";
+        lastConnectionState = "demo";
+        refreshModeBadgeText();
         lbNotice.style.display = "block";
         const claims = readLocalClaims();
         spots = (CFG.DEMO_SPOTS || []).map((s) => {
@@ -1112,12 +1605,12 @@ function renderMapMarkers() {
         });
         const popupHtml = `
             <strong>${escapeHtml(s.name)}</strong><br>
-            <span style="opacity:.72">${escapeHtml(s.region)} • ${s.elevation} m n. m.</span><br>
+            <span style="opacity:.72">${escapeHtml(s.region)} • ${s.elevation} m</span><br>
             ${s.my_claimed
-                ? `<span style="color:#f2d32b;font-weight:600">✓ Nalezeno${s.my_gps_verified ? " • Ověřeno GPS" : ""}</span>`
-                : `<span style="opacity:.75">🔒 Zamčeno — naskenuj nálepku na místě</span>`
+                ? `<span style="color:#f2d32b;font-weight:600">${t("spot_found")}${s.my_gps_verified ? ` • ${t("stat_gps")}` : ""}</span>`
+                : `<span style="opacity:.75">${t("spot_locked_popup")}</span>`
             }
-            ${s.ftf_nickname ? `<br><span style="color:#f2d32b">🥇 FTF: ${escapeHtml(s.ftf_nickname)}</span>` : ""}
+            ${s.ftf_nickname ? `<br><span style="color:#f2d32b">${escapeHtml(t("spot_ftf_by", { name: s.ftf_nickname }))}</span>` : ""}
             <div style="display:flex;gap:8px;margin-top:7px;font-size:0.8rem;">
                 <a href="${getMapyCzUrl(s.lat, s.lng)}" target="_blank" rel="noopener noreferrer" style="color:#f2d32b;font-weight:600;text-decoration:none;">🗺️ Mapy.cz</a>
                 <a href="${getGoogleMapsUrl(s.lat, s.lng)}" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;font-weight:600;text-decoration:none;">📍 Google Maps</a>
@@ -1138,8 +1631,8 @@ function populateRegionFilter() {
     if (!sel) return;
     const prev = regionFilter;
     const regions = Array.from(new Set(spots.map((s) => (s.region || "").trim()).filter(Boolean)))
-        .sort((a, b) => a.localeCompare(b, "cs"));
-    sel.innerHTML = `<option value="all">Všechny oblasti (${regions.length})</option>` +
+        .sort((a, b) => a.localeCompare(b, currentLang));
+    sel.innerHTML = `<option value="all">${escapeHtml(t("all_regions", { n: regions.length }))}</option>` +
         regions.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
     if (prev !== "all" && regions.includes(prev)) {
         sel.value = prev;
@@ -1159,7 +1652,7 @@ function renderAll() {
     const ftfCount = foundList.filter((s) => s.my_is_ftf).length;
     const elevSum = foundList.reduce((acc, s) => acc + (Number(s.elevation) || 0), 0);
 
-    document.getElementById("progress-text").textContent = `${foundCount} / ${total} rozhleden`;
+    document.getElementById("progress-text").textContent = t("progress_val", { found: foundCount, total });
     document.getElementById("progress-fill").style.width = total ? `${Math.round((foundCount / total) * 100)}%` : "0%";
     document.getElementById("stat-found").textContent = foundCount;
     document.getElementById("stat-gps").textContent = gpsCount;
@@ -1194,7 +1687,7 @@ function renderSpots() {
     }
 
     if (!filtered.length) {
-        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);">Tomuto filtru zatím neodpovídá žádná rozhledna.</div>`;
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);">${escapeHtml(t("no_spots_filter"))}</div>`;
         return;
     }
 
@@ -1205,26 +1698,26 @@ function renderSpots() {
             <div class="spot-head">
                 <div>
                     <div class="spot-name">${escapeHtml(s.name)}</div>
-                    <div class="spot-region">${escapeHtml(s.region)} • ${s.elevation} m n. m.${dist != null ? ` • ${formatDistance(dist)}` : ""}</div>
+                    <div class="spot-region">${escapeHtml(s.region)} • ${s.elevation} m${dist != null ? ` • ${formatDistance(dist)}` : ""}</div>
                 </div>
                 <div class="spot-stamp" aria-hidden="true">${s.my_claimed ? "🐾" : "🔒"}</div>
             </div>
             <div class="spot-badges">
-                ${s.my_claimed ? `<span class="tag gold">✓ Nalezeno</span>` : `<span class="tag">Čeká na objevení</span>`}
-                ${s.my_gps_verified ? `<span class="tag gps">📍 Ověřeno GPS</span>` : ""}
-                ${s.my_is_ftf ? `<span class="tag gold">🥇 Tvůj FTF</span>` : (s.ftf_nickname ? `<span class="tag">🥇 FTF: ${escapeHtml(s.ftf_nickname)}</span>` : `<span class="tag gold">✨ FTF volné!</span>`)}
+                ${s.my_claimed ? `<span class="tag gold">${escapeHtml(t("spot_found"))}</span>` : `<span class="tag">${escapeHtml(t("spot_waiting"))}</span>`}
+                ${s.my_gps_verified ? `<span class="tag gps">${escapeHtml(t("spot_gps"))}</span>` : ""}
+                ${s.my_is_ftf ? `<span class="tag gold">${escapeHtml(t("spot_your_ftf"))}</span>` : (s.ftf_nickname ? `<span class="tag">${escapeHtml(t("spot_ftf_by", { name: s.ftf_nickname }))}</span>` : `<span class="tag gold">${escapeHtml(t("spot_ftf_open"))}</span>`)}
             </div>
             <div class="spot-note">
-                ${s.my_claimed ? escapeHtml(s.secret_note || "Rozhledna odemčena!") : `💡 ${escapeHtml(s.hint || "Hledej nálepku Paw Trail přímo u rozhledny.")}`}
+                ${s.my_claimed ? escapeHtml(s.secret_note || t("spot_unlocked_fallback")) : `💡 ${escapeHtml(s.hint || t("spot_hint_fallback"))}`}
             </div>
             <div class="spot-nav-row">
                 <a class="spot-nav-btn" href="${getMapyCzUrl(s.lat, s.lng)}" target="_blank" rel="noopener noreferrer" data-stop-card>🗺️ Mapy.cz</a>
                 <a class="spot-nav-btn" href="${getGoogleMapsUrl(s.lat, s.lng)}" target="_blank" rel="noopener noreferrer" data-stop-card>📍 Google Maps</a>
-                ${s.my_claimed ? `<button type="button" class="spot-nav-btn share" data-share-spot="${escapeHtml(s.id)}" data-stop-card>📤 Sdílet</button>` : ""}
+                ${s.my_claimed ? `<button type="button" class="spot-nav-btn share" data-share-spot="${escapeHtml(s.id)}" data-stop-card>${escapeHtml(t("spot_share"))}</button>` : ""}
             </div>
             <div class="spot-foot">
-                <span>Nálezců celkem: ${s.finders_count || 0}</span>
-                <span>${s.my_claimed_at ? formatDate(s.my_claimed_at) : "Klikni pro zobrazení na mapě"}</span>
+                <span>${escapeHtml(t("spot_finders", { n: s.finders_count || 0 }))}</span>
+                <span>${s.my_claimed_at ? formatDate(s.my_claimed_at) : escapeHtml(t("spot_click_map"))}</span>
             </div>
         </article>`;
     }).join("");
@@ -1257,7 +1750,7 @@ function renderSpots() {
 function renderLeaderboard() {
     const list = document.getElementById("lb-list");
     if (!leaderboard.length) {
-        list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);">Zatím tu nikdo není — naskenuj první rozhlednu a získej FTF! 🐾</div>`;
+        list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);">${escapeHtml(t("lb_empty"))}</div>`;
         return;
     }
 
@@ -1266,13 +1759,13 @@ function renderLeaderboard() {
         const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
         const isMe = row.player_id === myId;
         return `
-        <div class="lb-row is-clickable ${isMe ? "is-me" : ""}" data-lb-idx="${i}" role="button" tabindex="0" title="Zobrazit zdolání hráče">
+        <div class="lb-row is-clickable ${isMe ? "is-me" : ""}" data-lb-idx="${i}" role="button" tabindex="0" title="${escapeHtml(t("lb_title"))}">
             <div class="lb-pos">${medal}</div>
             <div class="lb-user">
                 <img class="lb-avatar" src="${escapeHtml(row.avatar_url || DEFAULT_AVATAR_SVG)}" referrerpolicy="no-referrer" alt="">
                 <div style="min-width:0;">
-                    <div class="lb-name">${escapeHtml(row.nickname)}${isMe ? " (ty)" : ""}</div>
-                    <div class="lb-sub">FTF: ${row.ftf_count || 0}× • Ověřeno GPS: ${row.gps_count || 0}× • Klikni pro detail</div>
+                    <div class="lb-name">${escapeHtml(row.nickname)}${isMe ? escapeHtml(t("lb_you")) : ""}</div>
+                    <div class="lb-sub">${escapeHtml(t("lb_sub", { ftf: row.ftf_count || 0, gps: row.gps_count || 0 }))}</div>
                 </div>
             </div>
             <div class="lb-score">${row.spots_count} 🐾</div>
@@ -1293,12 +1786,12 @@ function renderLeaderboard() {
 
 function renderBadges(found, gps, ftf, total, elev) {
     const defs = [
-        { ico: "🐾", title: "První tlapka", desc: "Najdi svou první rozhlednu s nálepkou Paw Trail.", ok: found >= 1 },
-        { ico: "📍", title: "Poctivý stopař", desc: "Získej alespoň jednou zlatý odznak Ověřeno GPS.", ok: gps >= 1 },
-        { ico: "🥇", title: "První na vrcholu (FTF)", desc: "Buď úplně první nálezce některé z rozhleden.", ok: ftf >= 1 },
-        { ico: "⛰️", title: "Horský vlk", desc: "Nasbírej rozhledny s celkovou výškou alespoň 1 000 m.", ok: elev >= 1000 },
-        { ico: "🧭", title: "Smečka v pohybu", desc: "Odemkni alespoň 3 různé rozhledny.", ok: found >= 3 },
-        { ico: "👑", title: "Král obzorů", desc: "Najdi všechny dostupné rozhledny v kolekci.", ok: total > 0 && found >= total }
+        { ico: "🐾", title: t("b1_t"), desc: t("b1_d"), ok: found >= 1 },
+        { ico: "📍", title: t("b2_t"), desc: t("b2_d"), ok: gps >= 1 },
+        { ico: "🥇", title: t("b3_t"), desc: t("b3_d"), ok: ftf >= 1 },
+        { ico: "⛰️", title: t("b4_t"), desc: t("b4_d"), ok: elev >= 1000 },
+        { ico: "🧭", title: t("b5_t"), desc: t("b5_d"), ok: found >= 3 },
+        { ico: "👑", title: t("b6_t"), desc: t("b6_d"), ok: total > 0 && found >= total }
     ];
     document.getElementById("badges-grid").innerHTML = defs.map((b) => `
         <div class="badge-card ${b.ok ? "is-unlocked" : ""}">
@@ -1371,15 +1864,15 @@ function openAuthModal(pendingCode) {
         const isReset = authMode === "reset";
 
         if (isReset) {
-            modalTitle.textContent = "🔑 Obnovení hesla";
-            modalDesc.textContent = "Zadej e-mail svého účtu a pošleme ti bezpečný odkaz pro nastavení nového hesla.";
+            modalTitle.textContent = t("auth_reset_title");
+            modalDesc.textContent = t("auth_reset_desc");
             modalBody.innerHTML = `
-                <div class="field"><label for="auth-email">E-mail účtu</label><input id="auth-email" type="email" autocomplete="username" placeholder="tvuj@email.cz"></div>
+                <div class="field"><label for="auth-email">${escapeHtml(t("auth_email_lbl"))}</label><input id="auth-email" type="email" autocomplete="username" placeholder="you@email.com"></div>
             `;
             modalActions.innerHTML = `
-                <button type="button" class="pill-btn primary" id="btn-reset-send">Odeslat odkaz na e-mail</button>
-                <button type="button" class="pill-btn" id="btn-back-login">← Zpět na přihlášení</button>
-                <button type="button" class="pill-btn" id="btn-auth-close" style="opacity:.7">Zavřít</button>
+                <button type="button" class="pill-btn primary" id="btn-reset-send">${escapeHtml(t("auth_reset_send"))}</button>
+                <button type="button" class="pill-btn" id="btn-back-login">${escapeHtml(t("auth_back_login"))}</button>
+                <button type="button" class="pill-btn" id="btn-auth-close" style="opacity:.7">${escapeHtml(t("close"))}</button>
             `;
             document.getElementById("btn-back-login").addEventListener("click", () => {
                 authMode = "login";
@@ -1389,41 +1882,41 @@ function openAuthModal(pendingCode) {
             document.getElementById("btn-reset-send").addEventListener("click", async () => {
                 const email = document.getElementById("auth-email").value.trim();
                 if (!email || !email.includes("@")) {
-                    setModalStatus("Zadej prosím platný e-mail.", "error");
+                    setModalStatus(t("auth_bad_email"), "error");
                     return;
                 }
-                setModalStatus("Odesílám odkaz pro obnovení hesla…");
+                setModalStatus(t("auth_reset_sending"));
                 const redirectTo = window.location.origin + window.location.pathname;
                 const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
                 if (error) {
-                    setModalStatus(error.message || "Odeslání odkazu selhalo.", "error");
+                    setModalStatus(error.message || "Error", "error");
                     return;
                 }
-                setModalStatus("✓ Odkaz pro změnu hesla byl odeslán na tvůj e-mail (mrkni případně i do spamu).", "ok");
+                setModalStatus(t("auth_reset_sent"), "ok");
             });
             document.getElementById("btn-auth-close").addEventListener("click", closeModal);
             return;
         }
 
         modalTitle.textContent = pendingCode
-            ? "🐾 Přihlas se pro uložení rozhledny"
-            : (isRegister ? "Registrace do Paw Trail" : "Přihlášení / Registrace");
-        modalDesc.textContent = "Tvůj postup se synchronizuje mezi mobilem i PC a nemusíš pokaždé vyplňovat přezdívku.";
+            ? t("auth_pending_title")
+            : (isRegister ? t("auth_reg_title") : t("auth_login_title"));
+        modalDesc.textContent = t("auth_desc");
 
         modalBody.innerHTML = `
             <button type="button" class="pill-btn google" id="btn-google-oauth" style="padding:12px 16px;border-radius:13px;">
-                ${GOOGLE_SVG} Pokračovat přes Google
+                ${GOOGLE_SVG} ${escapeHtml(t("auth_google"))}
             </button>
-            <div class="divider">nebo e-mailem</div>
-            ${isRegister ? `<div class="field"><label for="auth-nick">Přezdívka do žebříčku</label><input id="auth-nick" type="text" maxlength="24" placeholder="např. Vlk_Brno"></div>` : ""}
-            <div class="field"><label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="username" placeholder="tvuj@email.cz"></div>
-            <div class="field"><label for="auth-pass">Heslo</label><input id="auth-pass" type="password" autocomplete="${isRegister ? "new-password" : "current-password"}" placeholder="alespoň 6 znaků"></div>
+            <div class="divider">${escapeHtml(t("auth_or_email"))}</div>
+            ${isRegister ? `<div class="field"><label for="auth-nick">${escapeHtml(t("auth_nick_lbl"))}</label><input id="auth-nick" type="text" maxlength="24" placeholder="${escapeHtml(t("auth_nick_ph"))}"></div>` : ""}
+            <div class="field"><label for="auth-email">${escapeHtml(t("auth_email"))}</label><input id="auth-email" type="email" autocomplete="username" placeholder="you@email.com"></div>
+            <div class="field"><label for="auth-pass">${escapeHtml(t("auth_pass"))}</label><input id="auth-pass" type="password" autocomplete="${isRegister ? "new-password" : "current-password"}" placeholder="${escapeHtml(t("auth_pass_ph"))}"></div>
         `;
         modalActions.innerHTML = `
-            <button type="button" class="pill-btn primary" id="btn-email-submit">${isRegister ? "Vytvořit účet" : "Přihlásit se e-mailem"}</button>
-            <button type="button" class="pill-btn" id="btn-switch-mode">${isRegister ? "Už účet mám — přihlásit se" : "Nemám účet — registrovat se"}</button>
-            ${!isRegister ? `<button type="button" class="pill-btn" id="btn-forgot-pass" style="opacity:.85;font-size:0.8rem;">Zapomenuté heslo?</button>` : ""}
-            <button type="button" class="pill-btn" id="btn-auth-close" style="opacity:.7">Zavřít</button>
+            <button type="button" class="pill-btn primary" id="btn-email-submit">${escapeHtml(isRegister ? t("auth_create") : t("auth_signin"))}</button>
+            <button type="button" class="pill-btn" id="btn-switch-mode">${escapeHtml(isRegister ? t("auth_have_acc") : t("auth_no_acc"))}</button>
+            ${!isRegister ? `<button type="button" class="pill-btn" id="btn-forgot-pass" style="opacity:.85;font-size:0.8rem;">${escapeHtml(t("auth_forgot"))}</button>` : ""}
+            <button type="button" class="pill-btn" id="btn-auth-close" style="opacity:.7">${escapeHtml(t("close"))}</button>
         `;
 
         document.getElementById("btn-google-oauth").addEventListener("click", async () => {
@@ -1454,10 +1947,10 @@ function openAuthModal(pendingCode) {
             const prefNick = nickInput ? nickInput.value.trim() : "";
 
             if (!email || password.length < 6) {
-                setModalStatus("Zadej platný e-mail a heslo (alespoň 6 znaků).", "error");
+                setModalStatus(t("auth_bad_creds_input"), "error");
                 return;
             }
-            setModalStatus(isRegister ? "Vytvářím účet…" : "Přihlašuji…");
+            setModalStatus(isRegister ? t("auth_creating") : t("auth_signing"));
 
             if (isRegister) {
                 const { data, error } = await sb.auth.signUp({
@@ -1467,12 +1960,12 @@ function openAuthModal(pendingCode) {
                 });
                 if (error) { setModalStatus(error.message, "error"); return; }
                 if (!data.session) {
-                    setModalStatus("Účet vytvořen! Potvrď prosím odkaz v e-mailu a pak se přihlas.", "ok");
+                    setModalStatus(t("auth_confirm_email"), "ok");
                     return;
                 }
             } else {
                 const { error } = await sb.auth.signInWithPassword({ email, password });
-                if (error) { setModalStatus("Neplatný e-mail nebo heslo.", "error"); return; }
+                if (error) { setModalStatus(t("auth_invalid_creds"), "error"); return; }
             }
 
             await syncOnlineSession();
@@ -1495,39 +1988,39 @@ function openAuthModal(pendingCode) {
 
 function openPasswordResetModal() {
     stopQrScanner();
-    modalTitle.textContent = "🔐 Nastavit nové heslo";
-    modalDesc.textContent = "Zadej nové heslo ke svému účtu Paw Trail (alespoň 6 znaků).";
+    modalTitle.textContent = t("newpass_title");
+    modalDesc.textContent = t("newpass_desc");
     setModalStatus("");
     modalBody.innerHTML = `
-        <div class="field"><label for="new-pass-1">Nové heslo</label><input id="new-pass-1" type="password" autocomplete="new-password" placeholder="alespoň 6 znaků"></div>
-        <div class="field"><label for="new-pass-2">Potvrzení nového hesla</label><input id="new-pass-2" type="password" autocomplete="new-password" placeholder="zopakuj heslo"></div>
+        <div class="field"><label for="new-pass-1">${escapeHtml(t("newpass_1"))}</label><input id="new-pass-1" type="password" autocomplete="new-password" placeholder="${escapeHtml(t("auth_pass_ph"))}"></div>
+        <div class="field"><label for="new-pass-2">${escapeHtml(t("newpass_2"))}</label><input id="new-pass-2" type="password" autocomplete="new-password" placeholder="${escapeHtml(t("newpass_2_ph"))}"></div>
     `;
     modalActions.innerHTML = `
-        <button type="button" class="pill-btn primary" id="btn-save-new-pass">Uložit nové heslo</button>
-        <button type="button" class="pill-btn" id="btn-close-new-pass" style="opacity:.7">Zavřít</button>
+        <button type="button" class="pill-btn primary" id="btn-save-new-pass">${escapeHtml(t("newpass_save"))}</button>
+        <button type="button" class="pill-btn" id="btn-close-new-pass" style="opacity:.7">${escapeHtml(t("close"))}</button>
     `;
 
     document.getElementById("btn-save-new-pass").addEventListener("click", async () => {
         const p1 = document.getElementById("new-pass-1").value;
         const p2 = document.getElementById("new-pass-2").value;
         if (p1.length < 6) {
-            setModalStatus("Heslo musí mít alespoň 6 znaků.", "error");
+            setModalStatus(t("newpass_short"), "error");
             return;
         }
         if (p1 !== p2) {
-            setModalStatus("Hesla se neshodují.", "error");
+            setModalStatus(t("newpass_mismatch"), "error");
             return;
         }
-        setModalStatus("Ukládám nové heslo…");
+        setModalStatus(t("newpass_saving"));
         const { error } = await sb.auth.updateUser({ password: p1 });
         if (error) {
-            setModalStatus(error.message || "Nepodařilo se uložit nové heslo.", "error");
+            setModalStatus(error.message || "Error", "error");
             return;
         }
         try {
             if (window.location.hash) window.history.replaceState({}, "", window.location.pathname + window.location.search);
         } catch {}
-        setModalStatus("✓ Nové heslo je uloženo a jsi přihlášený!", "ok");
+        setModalStatus(t("newpass_ok"), "ok");
         await syncOnlineSession();
         if (!document.getElementById("game-shell").classList.contains("is-hidden")) {
             await loadData();
@@ -1570,16 +2063,16 @@ function openProfileModal() {
     setModalStatus("");
 
     if (!IS_ONLINE) {
-        modalTitle.textContent = "Tvoje přezdívka (demo)";
-        modalDesc.textContent = "V online režimu si můžeš nastavit vlastní profilovou fotku i přezdívku.";
-        modalBody.innerHTML = `<div class="field"><label for="prof-nick">Přezdívka</label><input id="prof-nick" type="text" maxlength="24" value="${escapeHtml(localNick)}" placeholder="např. Vlk_Brno"></div>`;
+        modalTitle.textContent = t("prof_demo_title");
+        modalDesc.textContent = t("prof_demo_desc");
+        modalBody.innerHTML = `<div class="field"><label for="prof-nick">${escapeHtml(t("prof_nick"))}</label><input id="prof-nick" type="text" maxlength="24" value="${escapeHtml(localNick)}" placeholder="${escapeHtml(t("auth_nick_ph"))}"></div>`;
         modalActions.innerHTML = `
-            <button type="button" class="pill-btn primary" id="prof-save">Uložit</button>
-            <button type="button" class="pill-btn" id="prof-close" style="opacity:.7">Zavřít</button>
+            <button type="button" class="pill-btn primary" id="prof-save">${escapeHtml(t("prof_save_short"))}</button>
+            <button type="button" class="pill-btn" id="prof-close" style="opacity:.7">${escapeHtml(t("close"))}</button>
         `;
         document.getElementById("prof-save").addEventListener("click", () => {
             const v = document.getElementById("prof-nick").value.trim();
-            if (v.length < 2) { setModalStatus("Přezdívka musí mít alespoň 2 znaky.", "error"); return; }
+            if (v.length < 2) { setModalStatus(t("prof_nick_short"), "error"); return; }
             localNick = v;
             setStorage(STORE_LOCAL_NICK, localNick);
             loadData();
@@ -1599,23 +2092,23 @@ function openProfileModal() {
     let clearAvatarFlag = false;
     const currentAvatar = (currentProfile && currentProfile.avatar_url) || DEFAULT_AVATAR_SVG;
 
-    modalTitle.textContent = "Tvůj profil Paw Trail";
-    modalDesc.textContent = `Přihlášen jako ${currentUser.email}. Fotka i přezdívka se zobrazují v žebříčku.`;
+    modalTitle.textContent = t("prof_title");
+    modalDesc.textContent = t("prof_desc", { email: currentUser.email });
     modalBody.innerHTML = `
         <div class="avatar-picker">
-            <img class="avatar-preview" id="prof-avatar-preview" src="${escapeHtml(currentAvatar)}" referrerpolicy="no-referrer" alt="Profilová fotka">
+            <img class="avatar-preview" id="prof-avatar-preview" src="${escapeHtml(currentAvatar)}" referrerpolicy="no-referrer" alt="Avatar">
             <div class="avatar-picker-actions">
                 <input id="prof-avatar-file" type="file" accept="image/*" style="display:none;">
-                <button type="button" class="pill-btn" id="prof-pick-avatar" style="padding:8px 12px;font-size:0.8rem;">📷 Nahrát vlastní fotku</button>
-                <button type="button" class="pill-btn" id="prof-clear-avatar" style="padding:6px 12px;font-size:0.76rem;opacity:.75;">Smazat fotku</button>
+                <button type="button" class="pill-btn" id="prof-pick-avatar" style="padding:8px 12px;font-size:0.8rem;">${escapeHtml(t("prof_pick_avatar"))}</button>
+                <button type="button" class="pill-btn" id="prof-clear-avatar" style="padding:6px 12px;font-size:0.76rem;opacity:.75;">${escapeHtml(t("prof_clear_avatar"))}</button>
             </div>
         </div>
-        <div class="field"><label for="prof-nick">Přezdívka v žebříčku</label><input id="prof-nick" type="text" maxlength="24" value="${escapeHtml(currentProfile ? currentProfile.nickname : "")}"></div>
+        <div class="field"><label for="prof-nick">${escapeHtml(t("prof_nick_lb"))}</label><input id="prof-nick" type="text" maxlength="24" value="${escapeHtml(currentProfile ? currentProfile.nickname : "")}"></div>
     `;
     modalActions.innerHTML = `
-        <button type="button" class="pill-btn primary" id="prof-save">Uložit profil</button>
-        <button type="button" class="pill-btn" id="prof-logout" style="color:#ffb4b4;border-color:rgba(255,107,107,0.35);">Odhlásit se</button>
-        <button type="button" class="pill-btn" id="prof-close" style="opacity:.7">Zavřít</button>
+        <button type="button" class="pill-btn primary" id="prof-save">${escapeHtml(t("prof_save"))}</button>
+        <button type="button" class="pill-btn" id="prof-logout" style="color:#ffb4b4;border-color:rgba(255,107,107,0.35);">${escapeHtml(t("prof_logout"))}</button>
+        <button type="button" class="pill-btn" id="prof-close" style="opacity:.7">${escapeHtml(t("close"))}</button>
     `;
 
     const fileInput = document.getElementById("prof-avatar-file");
@@ -1629,9 +2122,9 @@ function openProfileModal() {
             pendingAvatarData = await resizeAvatarFile(file);
             clearAvatarFlag = false;
             previewImg.src = pendingAvatarData;
-            setModalStatus("Fotka připravena — klikni na Uložit profil.", "ok");
+            setModalStatus(t("prof_photo_ready"), "ok");
         } catch (err) {
-            setModalStatus(err.message || "Nepodařilo se zpracovat fotku.", "error");
+            setModalStatus(err.message || "Error", "error");
         }
     });
 
@@ -1639,20 +2132,20 @@ function openProfileModal() {
         pendingAvatarData = null;
         clearAvatarFlag = true;
         previewImg.src = DEFAULT_AVATAR_SVG;
-        setModalStatus("Fotka bude odstraněna po uložení profilu.");
+        setModalStatus(t("prof_photo_clear"));
     });
 
     document.getElementById("prof-save").addEventListener("click", async () => {
         const val = document.getElementById("prof-nick").value.trim();
-        if (val.length < 2) { setModalStatus("Přezdívka musí mít alespoň 2 znaky.", "error"); return; }
-        setModalStatus("Ukládám profil…");
+        if (val.length < 2) { setModalStatus(t("prof_nick_short"), "error"); return; }
+        setModalStatus(t("prof_saving"));
         const { data, error } = await sb.rpc("update_my_profile", {
             p_nickname: val,
             p_avatar_url: pendingAvatarData,
             p_clear_avatar: clearAvatarFlag
         });
         if (error || !data || !data.ok) {
-            setModalStatus((data && data.error) || (error && error.message) || "Nepodařilo se uložit.", "error");
+            setModalStatus((data && data.error) || (error && error.message) || t("prof_save_err"), "error");
             return;
         }
         currentProfile.nickname = data.nickname;
@@ -1691,18 +2184,18 @@ function formatDisplayCode(code) {
 async function startCameraQr(onCodeFound, toggleBtn) {
     if (qrStream) {
         stopQrScanner();
-        if (toggleBtn) toggleBtn.textContent = "📷 Spustit QR čtečku";
+        if (toggleBtn) toggleBtn.textContent = t("cam_start");
         setModalStatus("");
         return;
     }
     const hasNative = "BarcodeDetector" in window;
     const hasJsQr = typeof window.jsQR === "function";
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setModalStatus("Prohlížeč nemá přístup ke kameře — naskenuj QR běžným foťákem telefonu nebo zadej kód ručně níže.", "error");
+        setModalStatus(t("cam_no_api"), "error");
         return;
     }
     if (!hasNative && !hasJsQr) {
-        setModalStatus("Čtečka QR se nenačetla — naskenuj QR foťákem telefonu nebo zadej kód ručně níže.", "error");
+        setModalStatus(t("cam_no_lib"), "error");
         return;
     }
 
@@ -1711,7 +2204,7 @@ async function startCameraQr(onCodeFound, toggleBtn) {
         const scanCanvas = hasJsQr ? document.createElement("canvas") : null;
         const scanCtx = scanCanvas ? scanCanvas.getContext("2d", { willReadFrequently: true }) : null;
 
-        setModalStatus("Spouštím kameru…");
+        setModalStatus(t("cam_starting"));
         qrStream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: "environment" } }
         });
@@ -1719,8 +2212,8 @@ async function startCameraQr(onCodeFound, toggleBtn) {
         await qrVideo.play();
         const wrap = document.getElementById("qr-scanner-wrap");
         if (wrap) wrap.classList.add("is-active");
-        if (toggleBtn) toggleBtn.textContent = "⏹ Zastavit kameru";
-        setModalStatus("Namiř kameru na QR kód nálepky Paw Trail…");
+        if (toggleBtn) toggleBtn.textContent = t("cam_stop");
+        setModalStatus(t("cam_aim"));
 
         let lastScanTs = 0;
         const scan = async (ts) => {
@@ -1759,8 +2252,8 @@ async function startCameraQr(onCodeFound, toggleBtn) {
         qrScanLoop = requestAnimationFrame(scan);
     } catch {
         stopQrScanner();
-        if (toggleBtn) toggleBtn.textContent = "📷 Spustit QR čtečku";
-        setModalStatus("Přístup ke kameře byl zamítnut nebo není dostupný. Naskenuj QR běžným foťákem telefonu, nebo zadej kód ručně níže.", "error");
+        if (toggleBtn) toggleBtn.textContent = t("cam_start");
+        setModalStatus(t("cam_no_access"), "error");
     }
 }
 
@@ -1789,7 +2282,7 @@ function normalizeClaimCode(raw) {
 /* Claim flow */
 async function performClaim(rawCode, withGps) {
     const cleanCode = normalizeClaimCode(rawCode);
-    if (!cleanCode) { setModalStatus("Zadej záložní kód z nálepky nebo vlož odkaz z QR.", "error"); return; }
+    if (!cleanCode) { setModalStatus(t("claim_need_code"), "error"); return; }
 
     if (IS_ONLINE && !currentUser) {
         openAuthModal(cleanCode);
@@ -1798,12 +2291,12 @@ async function performClaim(rawCode, withGps) {
 
     let coords = null;
     if (withGps) {
-        setModalStatus("Zjišťuji přesnou GPS polohu…");
+        setModalStatus(t("claim_gps_loading"));
         coords = await requestGpsCoords();
         if (coords) userCoords = coords;
     }
 
-    setModalStatus("Ověřuji kód rozhledny…");
+    setModalStatus(t("claim_checking"));
     const codeHash = await window.kiggsSha256(cleanCode);
 
     let result;
@@ -1814,18 +2307,18 @@ async function performClaim(rawCode, withGps) {
             p_lng: coords ? coords.lng : null,
             p_radius_m: CFG.GPS_RADIUS_METERS || 300
         });
-        if (error) { setModalStatus(error.message || "Chyba spojení se serverem.", "error"); return; }
+        if (error) { setModalStatus(error.message || t("claim_conn_err"), "error"); return; }
         result = data;
     } else {
         const match = (CFG.DEMO_SPOTS || []).find((s) => s.code_hash === codeHash);
         if (!match) {
-            result = { ok: false, error: "Tento kód nepatří žádné známé rozhledně." };
+            result = { ok: false, error: t("claim_unknown") };
         } else {
             const claims = readLocalClaims();
             const dist = coords ? haversineMeters(coords.lat, coords.lng, match.lat, match.lng) : null;
             const gpsOk = dist != null && dist <= (CFG.GPS_RADIUS_METERS || 300);
             const prev = claims[match.id];
-            const demoName = localNick || "Stopař (demo)";
+            const demoName = localNick || t("claim_demo_name");
             if (prev) {
                 const upgraded = !prev.gps_verified && gpsOk;
                 if (upgraded) { prev.gps_verified = true; prev.distance_m = dist; claims[match.id] = prev; writeLocalClaims(claims); }
@@ -1839,7 +2332,7 @@ async function performClaim(rawCode, withGps) {
     }
 
     if (!result || !result.ok) {
-        setModalStatus((result && result.error) || "Neplatný kód.", "error");
+        setModalStatus((result && result.error) || t("claim_invalid"), "error");
         return;
     }
 
@@ -1848,17 +2341,17 @@ async function performClaim(rawCode, withGps) {
 
     const s = result.spot;
     const extras = [];
-    if (result.is_ftf && !result.already_claimed) extras.push("🥇 První nálezce (FTF)!");
-    if (result.gps_verified) extras.push(`📍 Ověřeno GPS${result.distance_m != null ? ` (${formatDistance(result.distance_m)})` : ""}`);
-    else if (withGps && result.distance_m != null) extras.push(`GPS mimo okruh (${formatDistance(result.distance_m)}) — odemčeno bez GPS odznaku.`);
+    if (result.is_ftf && !result.already_claimed) extras.push(t("claim_ftf_win"));
+    if (result.gps_verified) extras.push(`${t("claim_gps_win")}${result.distance_m != null ? ` (${formatDistance(result.distance_m)})` : ""}`);
+    else if (withGps && result.distance_m != null) extras.push(t("claim_gps_far", { dist: formatDistance(result.distance_m) }));
 
-    modalTitle.textContent = result.already_claimed ? `Už máš: ${s.name}` : `🎉 Odemčeno: ${s.name}!`;
-    modalDesc.textContent = s.secret_note || "Skvělá práce, rozhledna je zapsaná ve tvém pasu!";
+    modalTitle.textContent = result.already_claimed ? t("claim_already", { name: s.name }) : t("claim_unlocked", { name: s.name });
+    modalDesc.textContent = s.secret_note || t("claim_saved_fallback");
     modalBody.innerHTML = "";
-    setModalStatus(extras.join(" • ") || "Rozhledna zapsána do tvého účtu 🐾", "ok");
+    setModalStatus(extras.join(" • ") || t("claim_saved_status"), "ok");
     modalActions.innerHTML = `
-        <button type="button" class="pill-btn primary" id="share-win-btn">📤 Sdílet úlovek</button>
-        <button type="button" class="pill-btn" id="done-btn">Zobrazit na mapě</button>
+        <button type="button" class="pill-btn primary" id="share-win-btn">${escapeHtml(t("claim_share_btn"))}</button>
+        <button type="button" class="pill-btn" id="done-btn">${escapeHtml(t("claim_show_map"))}</button>
     `;
     document.getElementById("share-win-btn").addEventListener("click", () => {
         const fullSpot = spots.find((x) => x.id === s.id) || s;
@@ -1877,24 +2370,24 @@ async function performClaim(rawCode, withGps) {
 /* How To Play Modal */
 function openHowToPlayModal() {
     stopQrScanner();
-    modalTitle.textContent = "❓ Jak hrát Paw Trail";
-    modalDesc.textContent = "Lov rozhleden Kiggs × Pobar — jednoduchá hra v terénu pro radost z výletů.";
+    modalTitle.textContent = t("how_title");
+    modalDesc.textContent = t("how_desc");
     setModalStatus("");
     modalBody.innerHTML = `
         <div class="guide-step">
             <div class="guide-num">1</div>
-            <div><strong>Vyber rozhlednu z mapy</strong><br><span style="font-size:0.82rem;color:var(--muted);">Použij tlačítko Mapy.cz nebo Google Maps na kartě a vyraz na výlet. Každá rozhledna má krátkou nápovědu, kde hledat.</span></div>
+            <div><strong>${escapeHtml(t("how_s1_t"))}</strong><br><span style="font-size:0.82rem;color:var(--muted);">${escapeHtml(t("how_s1_d"))}</span></div>
         </div>
         <div class="guide-step">
             <div class="guide-num">2</div>
-            <div><strong>Naskenuj QR nálepku (nebo opiš kód)</strong><br><span style="font-size:0.82rem;color:var(--muted);">Přímo u rozhledny najdi žluto-černou nálepku Paw Trail a naskenuj QR foťákem v telefonu. Pokud foťák QR nepřečte, stačí ručně opsat 12místný záložní kód vytištěný pod QR kódem.</span></div>
+            <div><strong>${escapeHtml(t("how_s2_t"))}</strong><br><span style="font-size:0.82rem;color:var(--muted);">${escapeHtml(t("how_s2_d"))}</span></div>
         </div>
         <div class="guide-step">
             <div class="guide-num">3</div>
-            <div><strong>Sbírej GPS odznaky &amp; FTF</strong><br><span style="font-size:0.82rem;color:var(--muted);">📍 <strong>Ověřeno GPS</strong> získáš potvrzením polohy do 300 m od rozhledny. 🥇 <strong>FTF (First To Find)</strong> patří úplně prvnímu nálezci dané rozhledny!</span></div>
+            <div><strong>${escapeHtml(t("how_s3_t"))}</strong><br><span style="font-size:0.82rem;color:var(--muted);">${t("how_s3_d")}</span></div>
         </div>
     `;
-    modalActions.innerHTML = `<button type="button" class="pill-btn primary" id="guide-close">Rozumím, jdu lovit 🐾</button>`;
+    modalActions.innerHTML = `<button type="button" class="pill-btn primary" id="guide-close">${escapeHtml(t("how_ok"))}</button>`;
     document.getElementById("guide-close").addEventListener("click", closeModal);
     backdrop.classList.add("is-open");
 }
@@ -1902,11 +2395,12 @@ function openHowToPlayModal() {
 /* Player Detail Modal (from Leaderboard click) */
 async function openPlayerDetailModal(row) {
     stopQrScanner();
+    const statsLine = t("pl_stats", { spots: row.spots_count, ftf: row.ftf_count || 0, gps: row.gps_count || 0 });
     modalTitle.textContent = `🐾 ${row.nickname}`;
-    modalDesc.textContent = `${row.spots_count} rozhleden • 🥇 FTF: ${row.ftf_count || 0}× • 📍 GPS: ${row.gps_count || 0}×`;
+    modalDesc.textContent = statsLine;
     setModalStatus("");
-    modalBody.innerHTML = `<div style="text-align:center;padding:14px;color:var(--muted);font-size:0.86rem;">Načítám zdolané rozhledny…</div>`;
-    modalActions.innerHTML = `<button type="button" class="pill-btn primary" id="pl-close">Zavřít</button>`;
+    modalBody.innerHTML = `<div style="text-align:center;padding:14px;color:var(--muted);font-size:0.86rem;">${escapeHtml(t("pl_loading"))}</div>`;
+    modalActions.innerHTML = `<button type="button" class="pill-btn primary" id="pl-close">${escapeHtml(t("close"))}</button>`;
     document.getElementById("pl-close").addEventListener("click", closeModal);
     backdrop.classList.add("is-open");
 
@@ -1927,12 +2421,12 @@ async function openPlayerDetailModal(row) {
             }));
         }
     } catch {
-        modalBody.innerHTML = `<div style="text-align:center;padding:12px;color:var(--muted);font-size:0.84rem;">Seznam rozhleden hráče se teď nepodařilo načíst.</div>`;
+        modalBody.innerHTML = `<div style="text-align:center;padding:12px;color:var(--muted);font-size:0.84rem;">${escapeHtml(t("pl_err"))}</div>`;
         return;
     }
 
     if (!list.length) {
-        modalBody.innerHTML = `<div style="text-align:center;padding:12px;color:var(--muted);font-size:0.86rem;">Tento hráč zatím nemá žádné zapsané rozhledny.</div>`;
+        modalBody.innerHTML = `<div style="text-align:center;padding:12px;color:var(--muted);font-size:0.86rem;">${escapeHtml(t("pl_empty"))}</div>`;
         return;
     }
 
@@ -1941,7 +2435,7 @@ async function openPlayerDetailModal(row) {
             <img class="avatar-preview" style="width:48px;height:48px;" src="${escapeHtml(row.avatar_url || DEFAULT_AVATAR_SVG)}" referrerpolicy="no-referrer" alt="">
             <div style="min-width:0;">
                 <div style="font-weight:700;font-size:0.96rem;color:var(--text);">${escapeHtml(row.nickname)}</div>
-                <div style="font-size:0.78rem;color:var(--muted);">${row.spots_count} rozhleden • 🥇 FTF: ${row.ftf_count || 0}× • 📍 GPS: ${row.gps_count || 0}×</div>
+                <div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(statsLine)}</div>
             </div>
         </div>
     `;
@@ -2039,10 +2533,10 @@ function renderShareCardCanvas(spot, isFtf, isGps, playerName) {
     ctx.stroke();
     ctx.fillStyle = "#a7f3d0";
     ctx.font = "700 28px 'Inter', Arial, sans-serif";
-    ctx.fillText("✓  ROZHLEDNA ZDOLÁNA", W / 2, 444);
+    ctx.fillText(t("share_card_pill"), W / 2, 444);
 
     // Spot name (auto-fit)
-    const name = spot.name || "Rozhledna";
+    const name = spot.name || "Paw Trail";
     let fs = 68;
     ctx.font = `700 ${fs}px 'Space Grotesk', 'Inter', Arial, sans-serif`;
     while (ctx.measureText(name).width > W - 170 && fs > 34) {
@@ -2055,13 +2549,13 @@ function renderShareCardCanvas(spot, isFtf, isGps, playerName) {
     // Region & elevation
     ctx.fillStyle = "rgba(226, 232, 240, 0.78)";
     ctx.font = "500 34px 'Inter', Arial, sans-serif";
-    ctx.fillText(`${spot.region || ""}${spot.elevation ? `  •  ${spot.elevation} m n. m.` : ""}`, W / 2, 636);
+    ctx.fillText(`${spot.region || ""}${spot.elevation ? `  •  ${spot.elevation} ${t("share_card_elev_unit")}` : ""}`, W / 2, 636);
 
     // Badges row
     const pills = [];
-    if (isFtf) pills.push({ text: "🥇 PRVNÍ NÁLEZCE (FTF)", bg: "rgba(242,211,43,0.18)", border: "rgba(242,211,43,0.65)", color: "#f2d32b" });
-    if (isGps) pills.push({ text: "📍 OVĚŘENO GPS", bg: "rgba(52,211,153,0.16)", border: "rgba(52,211,153,0.55)", color: "#a7f3d0" });
-    if (!pills.length) pills.push({ text: "🐾 PAW TRAIL ÚLOVEK", bg: "rgba(242,211,43,0.15)", border: "rgba(242,211,43,0.45)", color: "#f2d32b" });
+    if (isFtf) pills.push({ text: t("share_card_ftf"), bg: "rgba(242,211,43,0.18)", border: "rgba(242,211,43,0.65)", color: "#f2d32b" });
+    if (isGps) pills.push({ text: t("share_card_gps"), bg: "rgba(52,211,153,0.16)", border: "rgba(52,211,153,0.55)", color: "#a7f3d0" });
+    if (!pills.length) pills.push({ text: t("share_card_catch"), bg: "rgba(242,211,43,0.15)", border: "rgba(242,211,43,0.45)", color: "#f2d32b" });
 
     ctx.font = "700 26px 'Inter', Arial, sans-serif";
     const gap = 18;
@@ -2085,7 +2579,7 @@ function renderShareCardCanvas(spot, isFtf, isGps, playerName) {
     if (playerName) {
         ctx.fillStyle = "rgba(226, 232, 240, 0.72)";
         ctx.font = "600 30px 'Inter', Arial, sans-serif";
-        ctx.fillText(`Stopař: ${playerName}`, W / 2, 854);
+        ctx.fillText(t("share_card_player", { name: playerName }), W / 2, 854);
     }
 
     ctx.fillStyle = "#f2d32b";
@@ -2102,16 +2596,16 @@ function openShareModal(spot, isFtf, isGps) {
     const dataUrl = canvas.toDataURL("image/png");
     const slug = (spot.id || "rozhledna").replace(/[^a-z0-9-]+/gi, "-");
 
-    modalTitle.textContent = "📤 Sdílet úlovek";
-    modalDesc.textContent = "Sdílej kartu rovnou do Instagram Stories, WhatsAppu nebo Telegramu!";
+    modalTitle.textContent = t("share_title");
+    modalDesc.textContent = t("share_desc");
     setModalStatus("");
-    modalBody.innerHTML = `<img class="share-preview" src="${dataUrl}" alt="Sdílecí karta Paw Trail">`;
+    modalBody.innerHTML = `<img class="share-preview" src="${dataUrl}" alt="${escapeHtml(t("share_alt"))}">`;
 
     const canNativeShare = Boolean(navigator.share && navigator.canShare);
     modalActions.innerHTML = `
-        ${canNativeShare ? `<button type="button" class="pill-btn primary" id="btn-native-share">📤 Sdílet (Stories / Chat)</button>` : ""}
-        <button type="button" class="pill-btn ${canNativeShare ? "" : "primary"}" id="btn-download-share">⬇ Stáhnout obrázek PNG</button>
-        <button type="button" class="pill-btn" id="btn-close-share" style="opacity:.7">Zavřít</button>
+        ${canNativeShare ? `<button type="button" class="pill-btn primary" id="btn-native-share">${escapeHtml(t("share_native"))}</button>` : ""}
+        <button type="button" class="pill-btn ${canNativeShare ? "" : "primary"}" id="btn-download-share">${escapeHtml(t("share_dl"))}</button>
+        <button type="button" class="pill-btn" id="btn-close-share" style="opacity:.7">${escapeHtml(t("close"))}</button>
     `;
 
     const nativeBtn = document.getElementById("btn-native-share");
@@ -2122,7 +2616,7 @@ function openShareModal(spot, isFtf, isGps) {
                 const file = new File([blob], `pawtrail-${slug}.png`, { type: "image/png" });
                 const shareData = {
                     title: `Paw Trail — ${spot.name}`,
-                    text: `Zdolal jsem ${spot.name} (${spot.elevation} m) v Paw Trail (Kiggs × Pobar)! 🐾 https://kiggs.cz/lov/`,
+                    text: t("share_text", { name: spot.name, elev: spot.elevation }),
                     files: [file]
                 };
                 if (navigator.canShare(shareData)) {
@@ -2132,7 +2626,7 @@ function openShareModal(spot, isFtf, isGps) {
             } catch (err) {
                 if (err && err.name === "AbortError") return;
             }
-            setModalStatus("Přímé sdílení obrázku tento prohlížeč nepodporuje — klikni na Stáhnout obrázek PNG.", "warn");
+            setModalStatus(t("share_no_native"), "warn");
         });
     }
 
@@ -2155,16 +2649,16 @@ function openClaimModal(prefilledCode) {
     }
 
     setModalStatus("");
-    const activeName = IS_ONLINE ? (currentProfile ? currentProfile.nickname : "tvůj účet") : (localNick || "Stopař (demo)");
+    const activeName = IS_ONLINE ? (currentProfile ? currentProfile.nickname : t("claim_your_account")) : (localNick || t("claim_demo_name"));
 
     if (prefilledCode) {
-        modalTitle.textContent = "🐾 QR nálepka načtena!";
-        modalDesc.textContent = `Zapisuji na účet „${activeName}“. Chceš ověřit polohu přes GPS pro zlatý odznak?`;
+        modalTitle.textContent = t("claim_loaded_title");
+        modalDesc.textContent = t("claim_loaded_desc", { name: activeName });
         modalBody.innerHTML = `<div class="scanned-code-pill">🔑 ${escapeHtml(formatDisplayCode(prefilledCode))}</div>`;
         modalActions.innerHTML = `
-            <button type="button" class="pill-btn primary" id="btn-claim-gps">📍 Odemknout + Ověřit GPS</button>
-            <button type="button" class="pill-btn" id="btn-claim-plain">Odemknout bez GPS</button>
-            <button type="button" class="pill-btn" id="btn-close-modal" style="opacity:.7">Zavřít</button>
+            <button type="button" class="pill-btn primary" id="btn-claim-gps">${escapeHtml(t("claim_unlock_gps"))}</button>
+            <button type="button" class="pill-btn" id="btn-claim-plain">${escapeHtml(t("claim_unlock_plain"))}</button>
+            <button type="button" class="pill-btn" id="btn-close-modal" style="opacity:.7">${escapeHtml(t("close"))}</button>
         `;
         document.getElementById("btn-claim-gps").addEventListener("click", () => performClaim(prefilledCode, true));
         document.getElementById("btn-claim-plain").addEventListener("click", () => performClaim(prefilledCode, false));
@@ -2173,32 +2667,32 @@ function openClaimModal(prefilledCode) {
         return;
     }
 
-    modalTitle.textContent = "📷 Naskenuj QR nálepku";
-    modalDesc.textContent = `Přihlášen jako „${activeName}“. Namiř kameru na QR kód nálepky Paw Trail — nebo zadej 12místný kód zpod QR ručně.`;
+    modalTitle.textContent = t("claim_scan_title");
+    modalDesc.textContent = t("claim_scan_desc", { name: activeName });
     modalBody.innerHTML = `
-        <button type="button" class="pill-btn primary" id="btn-open-cam" style="padding:13px 16px;font-size:0.94rem;">📷 Spustit QR čtečku</button>
-        <div class="scan-tip">💡 Tip: Nálepku můžeš naskenovat i přímo běžným foťákem v telefonu.</div>
+        <button type="button" class="pill-btn primary" id="btn-open-cam" style="padding:13px 16px;font-size:0.94rem;">${escapeHtml(t("cam_start"))}</button>
+        <div class="scan-tip">${escapeHtml(t("claim_scan_tip"))}</div>
         <details class="manual-details" id="manual-code-details"${!IS_ONLINE ? " open" : ""}>
             <summary>
-                <span>⌨️ Zadat kód z nálepky ručně</span>
+                <span>${escapeHtml(t("claim_manual_toggle"))}</span>
                 <span aria-hidden="true">▾</span>
             </summary>
             <div class="manual-inner">
                 <div class="field">
-                    <label for="claim-code">Záložní kód zpod QR (nebo celý odkaz)</label>
-                    <input id="claim-code" type="text" maxlength="160" placeholder="např. K7M4-X9P2-R8TQ" autocomplete="off">
+                    <label for="claim-code">${escapeHtml(t("claim_manual_lbl"))}</label>
+                    <input id="claim-code" type="text" maxlength="160" placeholder="${escapeHtml(t("claim_manual_ph"))}" autocomplete="off">
                 </div>
                 ${!IS_ONLINE ? `<div class="demo-codes">
                     <button type="button" class="demo-chip" data-demo="kiggs-babi-demo1">Demo: Babí lom</button>
                     <button type="button" class="demo-chip" data-demo="kiggs-holedna-demo2">Demo: Holedná</button>
                 </div>` : ""}
-                <button type="button" class="pill-btn primary" id="btn-claim-gps">📍 Odemknout + Ověřit GPS</button>
-                <button type="button" class="pill-btn" id="btn-claim-plain">Odemknout bez GPS</button>
+                <button type="button" class="pill-btn primary" id="btn-claim-gps">${escapeHtml(t("claim_unlock_gps"))}</button>
+                <button type="button" class="pill-btn" id="btn-claim-plain">${escapeHtml(t("claim_unlock_plain"))}</button>
             </div>
         </details>
     `;
     modalActions.innerHTML = `
-        <button type="button" class="pill-btn" id="btn-close-modal" style="opacity:.75">Zavřít</button>
+        <button type="button" class="pill-btn" id="btn-close-modal" style="opacity:.75">${escapeHtml(t("close"))}</button>
     `;
 
     modalBody.querySelectorAll(".demo-chip").forEach((c) => {
@@ -2219,6 +2713,9 @@ function openClaimModal(prefilledCode) {
 }
 
 /* UI events */
+document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => applyLanguage(btn.dataset.lang, true, true));
+});
 document.getElementById("open-scan-btn").addEventListener("click", () => openClaimModal(""));
 document.getElementById("account-btn").addEventListener("click", openProfileModal);
 document.getElementById("how-to-play-btn").addEventListener("click", openHowToPlayModal);
@@ -2253,19 +2750,24 @@ document.querySelectorAll(".filter-chip[data-filter]").forEach((chip) => {
 
 document.getElementById("locate-me-btn").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
-    btn.textContent = "📍 Hledám polohu…";
+    locateState = "loading";
+    refreshLocateBtnText();
     const coords = await requestGpsCoords();
     if (coords) {
         userCoords = coords;
-        btn.textContent = "📍 Vzdálenosti zapnuty";
+        locateState = "on";
+        refreshLocateBtnText();
         btn.classList.add("is-active");
         renderSpots();
     } else {
-        btn.textContent = "📍 GPS nedostupné";
+        locateState = "error";
+        refreshLocateBtnText();
     }
 });
 
 /* Boot */
+applyLanguage(currentLang, false);
+
 let recoveryPending = false;
 if (IS_ONLINE && sb) {
     try {
@@ -2283,7 +2785,7 @@ if (IS_ONLINE && sb) {
 
 (async () => {
     let isEnabled = Boolean(CFG.DEFAULT_TRAIL_ENABLED);
-    let teaserText = CFG.DEFAULT_TEASER_MESSAGE || "Paw Trail (Kiggs × Pobar) startuje už brzy 🐾";
+    let teaserText = CFG.DEFAULT_TEASER_MESSAGE || I18N.cs.default_teaser;
 
     if (IS_ONLINE) {
         await syncOnlineSession();
@@ -2300,13 +2802,15 @@ if (IS_ONLINE && sb) {
         if (localTeaser) teaserText = localTeaser;
     }
 
+    lastServerTeaserCs = teaserText;
+
     const loader = document.getElementById("boot-loader");
     if (loader) loader.classList.add("is-hidden");
 
     if (!isEnabled && !isCurrentUserAdmin) {
         document.getElementById("game-shell").classList.add("is-hidden");
         document.getElementById("game-top-actions").classList.add("is-hidden");
-        document.getElementById("locked-message").textContent = teaserText;
+        document.getElementById("locked-message").textContent = currentLang === "en" ? t("default_teaser") : teaserText;
         document.getElementById("locked-screen").classList.add("is-active");
         if (recoveryPending) openPasswordResetModal();
         return;
@@ -2358,7 +2862,8 @@ window.addEventListener("offline", () => {
     clearReconnectTimer();
     const modeBadge = document.getElementById("mode-badge");
     if (modeBadge && IS_ONLINE) {
-        modeBadge.textContent = "Offline • Bez připojení";
+        lastConnectionState = "offline";
+        refreshModeBadgeText();
         modeBadge.classList.remove("is-online");
     }
 });
@@ -2386,7 +2891,7 @@ document.addEventListener("visibilitychange", () => {
 const modeBadgeEl = document.getElementById("mode-badge");
 if (modeBadgeEl) {
     modeBadgeEl.style.cursor = "pointer";
-    modeBadgeEl.title = "Klikni pro kontrolu připojení";
+    modeBadgeEl.title = t("mode_offline_title");
     modeBadgeEl.addEventListener("click", async () => {
         if (IS_ONLINE) {
             reconnectAttempt = 0;
