@@ -874,6 +874,7 @@ footer {
 <div class="trail-toast" id="trail-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="lov/config.js"></script>
+<script src="snow.js"></script>
 <script>
 const boopTrigger = document.getElementById("boop-trigger");
 const boopToast = document.getElementById("boop-toast");
@@ -1030,15 +1031,22 @@ if ("serviceWorker" in navigator) {
                 if (!data) return;
                 if (data.teaser_message) customTeaserCs = data.teaser_message;
                 applyTrailState(Boolean(data.enabled), data.spots_count);
+                if (window.KiggsSnow && typeof data.snow_enabled === "boolean") {
+                    window.KiggsSnow.set(data.snow_enabled, true);
+                }
             })
             .catch(() => {});
     } else {
         try {
             const localEnabled = localStorage.getItem("kiggs_trail_local_enabled");
             const localTeaser = localStorage.getItem("kiggs_trail_local_teaser");
+            const localSnow = localStorage.getItem("kiggs_snow_local_enabled");
             if (localTeaser) customTeaserCs = localTeaser;
             if (localEnabled === "1") applyTrailState(true);
             else applyTrailState(false);
+            if (window.KiggsSnow && (localSnow === "1" || localSnow === "0")) {
+                window.KiggsSnow.set(localSnow === "1", true);
+            }
         } catch {
             applyTrailState(false);
         }

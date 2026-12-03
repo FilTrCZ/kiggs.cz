@@ -167,6 +167,8 @@ p {
     </div>
 </main>
 
+<script src="/lov/config.js"></script>
+<script src="/snow.js"></script>
 <script>
 const LANG_KEY = "kiggs_lang";
 const COPY = {
@@ -210,6 +212,7 @@ document.querySelectorAll(".lang-btn").forEach((b) => {
 let savedLang = "cs";
 try { if (localStorage.getItem(LANG_KEY) === "en") savedLang = "en"; } catch {}
 applyLang(savedLang, false);
+if (window.KiggsSnow) window.KiggsSnow.sync();
 </script>
 </body>
 </html>
