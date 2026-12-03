@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
 Disallow: /lov/admin.html
 Disallow: /lov/supabase-setup.sql
 Disallow: /secret.html

@@ -701,7 +701,7 @@ footer {
 
 .lang-switch {
     position: fixed;
-    top: max(14px, env(safe-area-inset-top));
+    top: calc(max(14px, env(safe-area-inset-top)) + var(--kiggs-banner-h, 0px));
     right: max(14px, env(safe-area-inset-right));
     z-index: 25;
     display: inline-flex;
@@ -1031,9 +1031,7 @@ if ("serviceWorker" in navigator) {
                 if (!data) return;
                 if (data.teaser_message) customTeaserCs = data.teaser_message;
                 applyTrailState(Boolean(data.enabled), data.spots_count);
-                if (window.KiggsSnow && typeof data.snow_enabled === "boolean") {
-                    window.KiggsSnow.set(data.snow_enabled, true);
-                }
+                if (window.KiggsSiteEffects) window.KiggsSiteEffects.apply(data);
             })
             .catch(() => {});
     } else {
@@ -1041,18 +1039,22 @@ if ("serviceWorker" in navigator) {
             const localEnabled = localStorage.getItem("kiggs_trail_local_enabled");
             const localTeaser = localStorage.getItem("kiggs_trail_local_teaser");
             const localSnow = localStorage.getItem("kiggs_snow_local_enabled");
+            const localBanner = localStorage.getItem("kiggs_banner_local_v1");
             if (localTeaser) customTeaserCs = localTeaser;
             if (localEnabled === "1") applyTrailState(true);
             else applyTrailState(false);
             if (window.KiggsSnow && (localSnow === "1" || localSnow === "0")) {
                 window.KiggsSnow.set(localSnow === "1", true);
             }
+            if (window.KiggsBanner && localBanner) {
+                window.KiggsBanner.set(JSON.parse(localBanner), true);
+            }
         } catch {
             applyTrailState(false);
         }
     }
 
-    /* Skrytý vstup do Velína smečky pro admina v nainstalované appce (5× klepnutí na patičku) */
+    /* Skrytý vstup do centrálního Velína webu (5× klepnutí na patičku) */
     const footerEl = document.getElementById("site-footer");
     if (footerEl) {
         let taps = 0;
@@ -1062,7 +1064,7 @@ if ("serviceWorker" in navigator) {
             clearTimeout(tapTimer);
             if (taps >= 5) {
                 taps = 0;
-                window.location.href = "lov/admin.html";
+                window.location.href = "admin/";
                 return;
             }
             tapTimer = window.setTimeout(() => { taps = 0; }, 1600);

@@ -1,12 +1,19 @@
 /**
- * KIGGS — Jemný vánoční efekt sněžení (ovládaný z Velína smečky / app_settings.snow_enabled)
- * Respektuje prefers-reduced-motion, pozastavuje se při neaktivním panelu a nikdy neblokuje klikání.
+ * KIGGS — Sdílené efekty webu (Vánoční sněžení + Oznamovací lišta)
+ * Ovládáno z centrálního Velína webu (/admin/) přes app_settings v Supabase.
  */
 (() => {
-    const CACHE_KEY = "kiggs_snow_enabled";
-    const LOCAL_KEY = "kiggs_snow_local_enabled";
+    const SNOW_CACHE_KEY = "kiggs_snow_enabled";
+    const SNOW_LOCAL_KEY = "kiggs_snow_local_enabled";
+    const BANNER_CACHE_KEY = "kiggs_banner_cache_v1";
+    const BANNER_LOCAL_KEY = "kiggs_banner_local_v1";
+    const BANNER_DISMISS_KEY = "kiggs_banner_dismissed_v1";
+    const LANG_KEY = "kiggs_lang";
 
-    let active = false;
+    /* ========================================================================
+       1. VÁNOČNÍ SNĚŽENÍ (KiggsSnow)
+       ======================================================================== */
+    let snowActive = false;
     let canvas = null;
     let ctx = null;
     let flakes = [];
@@ -24,22 +31,14 @@
         }
     };
 
-    function readCached() {
-        try {
-            return localStorage.getItem(CACHE_KEY) === "1";
-        } catch {
-            return false;
-        }
+    function readSnowCached() {
+        try { return localStorage.getItem(SNOW_CACHE_KEY) === "1"; } catch { return false; }
     }
-
-    function writeCached(val) {
-        try {
-            localStorage.setItem(CACHE_KEY, val ? "1" : "0");
-        } catch {}
+    function writeSnowCached(val) {
+        try { localStorage.setItem(SNOW_CACHE_KEY, val ? "1" : "0"); } catch {}
     }
 
     function makeFlake(randomY) {
-        // 3 hloubkové vrstvy pro jemný prostorový efekt
         const layer = Math.random();
         const isGold = Math.random() < 0.06;
         let r, vy, vx, alpha;
@@ -62,10 +61,7 @@
         return {
             x: Math.random() * width,
             y: randomY ? Math.random() * height : -10 - Math.random() * 30,
-            r,
-            vy,
-            vx,
-            alpha,
+            r, vy, vx, alpha,
             phase: Math.random() * Math.PI * 2,
             swaySpeed: 0.45 + Math.random() * 0.85,
             swayAmp: 8 + Math.random() * 18,
@@ -73,7 +69,7 @@
         };
     }
 
-    function resize() {
+    function resizeSnow() {
         if (!canvas) return;
         width = window.innerWidth || document.documentElement.clientWidth || 360;
         height = window.innerHeight || document.documentElement.clientHeight || 640;
@@ -92,16 +88,9 @@
         }
     }
 
-    function tick(ts) {
-        if (!active || !ctx) {
-            rafId = null;
-            return;
-        }
-        if (document.visibilityState === "hidden") {
-            lastTs = 0;
-            rafId = null;
-            return;
-        }
+    function tickSnow(ts) {
+        if (!snowActive || !ctx) { rafId = null; return; }
+        if (document.visibilityState === "hidden") { lastTs = 0; rafId = null; return; }
         const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
         lastTs = ts;
 
@@ -113,10 +102,7 @@
             f.y += f.vy * dt;
             f.x += (f.vx + Math.sin(f.phase) * f.swayAmp) * dt;
 
-            if (f.y > height + 12) {
-                flakes[i] = makeFlake(false);
-                continue;
-            }
+            if (f.y > height + 12) { flakes[i] = makeFlake(false); continue; }
             if (f.x < -12) f.x = width + 10;
             else if (f.x > width + 12) f.x = -10;
 
@@ -138,10 +124,10 @@
             }
         }
 
-        rafId = window.requestAnimationFrame(tick);
+        rafId = window.requestAnimationFrame(tickSnow);
     }
 
-    function ensureCanvas() {
+    function ensureSnowCanvas() {
         if (canvas) return;
         canvas = document.createElement("canvas");
         canvas.id = "kiggs-snow-canvas";
@@ -158,54 +144,243 @@
         });
         document.body.appendChild(canvas);
         ctx = canvas.getContext("2d");
-        resize();
+        resizeSnow();
     }
 
-    function start() {
+    function startSnow() {
         if (prefersReducedMotion()) return;
         if (!document.body) {
-            document.addEventListener("DOMContentLoaded", start, { once: true });
+            document.addEventListener("DOMContentLoaded", startSnow, { once: true });
             return;
         }
-        active = true;
-        ensureCanvas();
-        resize();
+        snowActive = true;
+        ensureSnowCanvas();
+        resizeSnow();
         window.requestAnimationFrame(() => {
-            if (canvas && active) canvas.style.opacity = "1";
+            if (canvas && snowActive) canvas.style.opacity = "1";
         });
         if (!rafId && document.visibilityState !== "hidden") {
             lastTs = 0;
-            rafId = window.requestAnimationFrame(tick);
+            rafId = window.requestAnimationFrame(tickSnow);
         }
     }
 
-    function stop() {
-        active = false;
-        if (rafId) {
-            window.cancelAnimationFrame(rafId);
-            rafId = null;
-        }
+    function stopSnow() {
+        snowActive = false;
+        if (rafId) { window.cancelAnimationFrame(rafId); rafId = null; }
         if (canvas) {
             canvas.style.opacity = "0";
             const ref = canvas;
             window.setTimeout(() => {
-                if (!active && ref && ref.parentNode) {
+                if (!snowActive && ref && ref.parentNode) {
                     ref.parentNode.removeChild(ref);
-                    if (canvas === ref) {
-                        canvas = null;
-                        ctx = null;
-                        flakes = [];
-                    }
+                    if (canvas === ref) { canvas = null; ctx = null; flakes = []; }
                 }
             }, 620);
         }
     }
 
-    function set(enabled, persist = true) {
+    function setSnow(enabled, persist = true) {
         const on = Boolean(enabled);
-        if (persist) writeCached(on);
-        if (on) start();
-        else stop();
+        if (persist) writeSnowCached(on);
+        if (on) startSnow();
+        else stopSnow();
+    }
+
+    /* ========================================================================
+       2. OZNAMOVACÍ LIŠTA NA HORNÍ OKRAJ WEBU (KiggsBanner)
+       ======================================================================== */
+    const BANNER_THEMES = {
+        gold: {
+            bg: "linear-gradient(90deg, rgba(242,211,43,0.16) 0%, rgba(14,24,42,0.94) 50%, rgba(242,211,43,0.16) 100%)",
+            border: "rgba(242, 211, 43, 0.36)",
+            color: "#fef3c7",
+            link: "#f2d32b"
+        },
+        ice: {
+            bg: "linear-gradient(90deg, rgba(56,189,248,0.18) 0%, rgba(12,25,46,0.94) 50%, rgba(186,230,253,0.16) 100%)",
+            border: "rgba(56, 189, 248, 0.42)",
+            color: "#e0f2fe",
+            link: "#7dd3fc"
+        },
+        green: {
+            bg: "linear-gradient(90deg, rgba(52,211,153,0.16) 0%, rgba(11,28,36,0.94) 50%, rgba(52,211,153,0.16) 100%)",
+            border: "rgba(52, 211, 153, 0.38)",
+            color: "#d1fae5",
+            link: "#34d399"
+        },
+        alert: {
+            bg: "linear-gradient(90deg, rgba(255,107,107,0.20) 0%, rgba(36,14,22,0.95) 50%, rgba(255,107,107,0.20) 100%)",
+            border: "rgba(255, 107, 107, 0.42)",
+            color: "#fee2e2",
+            link: "#fca5a5"
+        }
+    };
+
+    const isAdminPage = () => {
+        try {
+            const p = (window.location.pathname || "").toLowerCase();
+            return p.includes("/admin/") || p.endsWith("/admin") || p.endsWith("/admin.html");
+        } catch {
+            return false;
+        }
+    };
+
+    let bannerState = null;
+    let bannerEl = null;
+
+    function readBannerCached() {
+        try {
+            const raw = localStorage.getItem(BANNER_CACHE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function writeBannerCached(obj) {
+        try { localStorage.setItem(BANNER_CACHE_KEY, JSON.stringify(obj)); } catch {}
+    }
+
+    function bannerKey(st) {
+        return `${st.text_cs || ""}|${st.text_en || ""}|${st.style || ""}|${st.link || ""}`;
+    }
+
+    function isBannerDismissed(st) {
+        try { return sessionStorage.getItem(BANNER_DISMISS_KEY) === bannerKey(st); } catch { return false; }
+    }
+
+    function updateBannerOffset() {
+        const h = bannerEl && bannerEl.isConnected ? Math.ceil(bannerEl.getBoundingClientRect().height) : 0;
+        document.documentElement.style.setProperty("--kiggs-banner-h", `${h}px`);
+    }
+
+    function removeBannerEl() {
+        if (bannerEl && bannerEl.parentNode) bannerEl.parentNode.removeChild(bannerEl);
+        bannerEl = null;
+        updateBannerOffset();
+    }
+
+    function getCurrentLang() {
+        try { return localStorage.getItem(LANG_KEY) === "en" ? "en" : "cs"; } catch { return "cs"; }
+    }
+
+    function isSafeLink(url) {
+        const u = String(url || "").trim();
+        return u.startsWith("https://") || u.startsWith("http://") || u.startsWith("/");
+    }
+
+    function renderBanner() {
+        if (isAdminPage()) { removeBannerEl(); return; }
+        if (!bannerState || !bannerState.enabled) { removeBannerEl(); return; }
+
+        const lang = getCurrentLang();
+        const text = (lang === "en" && bannerState.text_en) ? bannerState.text_en : (bannerState.text_cs || bannerState.text_en || "");
+        if (!text.trim() || isBannerDismissed(bannerState)) { removeBannerEl(); return; }
+
+        if (!document.body) {
+            document.addEventListener("DOMContentLoaded", renderBanner, { once: true });
+            return;
+        }
+
+        const theme = BANNER_THEMES[bannerState.style] || BANNER_THEMES.gold;
+        if (!bannerEl) {
+            bannerEl = document.createElement("div");
+            bannerEl.id = "kiggs-site-banner";
+            bannerEl.setAttribute("role", "region");
+            bannerEl.setAttribute("aria-label", lang === "en" ? "Announcement" : "Oznámení");
+            document.body.insertBefore(bannerEl, document.body.firstChild);
+        }
+
+        Object.assign(bannerEl.style, {
+            position: "relative",
+            zIndex: "26",
+            width: "100%",
+            padding: "max(10px, env(safe-area-inset-top)) 44px 10px 18px",
+            background: theme.bg,
+            borderBottom: `1px solid ${theme.border}`,
+            backdropFilter: "blur(14px)",
+            webkitBackdropFilter: "blur(14px)",
+            color: theme.color,
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            fontSize: "0.86rem",
+            fontWeight: "500",
+            lineHeight: "1.45",
+            textAlign: "center",
+            boxShadow: "0 8px 24px rgba(0, 0, 0, 0.28)"
+        });
+
+        bannerEl.innerHTML = "";
+        const link = isSafeLink(bannerState.link) ? bannerState.link.trim() : "";
+        if (link) {
+            const a = document.createElement("a");
+            a.href = link;
+            if (/^https?:\/\//i.test(link)) {
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+            }
+            a.textContent = text;
+            Object.assign(a.style, {
+                color: theme.color,
+                textDecoration: "underline",
+                textDecorationColor: theme.link,
+                textUnderlineOffset: "3px"
+            });
+            bannerEl.appendChild(a);
+        } else {
+            const span = document.createElement("span");
+            span.textContent = text;
+            bannerEl.appendChild(span);
+        }
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.textContent = "✕";
+        closeBtn.setAttribute("aria-label", lang === "en" ? "Close announcement" : "Zavřít oznámení");
+        Object.assign(closeBtn.style, {
+            position: "absolute",
+            right: "10px",
+            top: "50%",
+            transform: "translateY(-50%)",
+            appearance: "none",
+            border: "0",
+            background: "transparent",
+            color: theme.color,
+            opacity: "0.72",
+            cursor: "pointer",
+            fontSize: "0.95rem",
+            padding: "4px 8px",
+            lineHeight: "1"
+        });
+        closeBtn.addEventListener("click", () => {
+            try { sessionStorage.setItem(BANNER_DISMISS_KEY, bannerKey(bannerState)); } catch {}
+            removeBannerEl();
+        });
+        bannerEl.appendChild(closeBtn);
+
+        updateBannerOffset();
+    }
+
+    function setBanner(payload, persist = true) {
+        if (!payload || typeof payload !== "object") return;
+        bannerState = {
+            enabled: Boolean(payload.banner_enabled ?? payload.enabled),
+            text_cs: String(payload.banner_text_cs ?? payload.text_cs ?? "").trim(),
+            text_en: String(payload.banner_text_en ?? payload.text_en ?? "").trim(),
+            style: String(payload.banner_style ?? payload.style ?? "gold").trim() || "gold",
+            link: String(payload.banner_link ?? payload.link ?? "").trim()
+        };
+        if (persist) writeBannerCached(bannerState);
+        renderBanner();
+    }
+
+    /* ========================================================================
+       3. SYNCHRONIZACE ZE SERVERU / LOKÁLNÍHO REŽIMU
+       ======================================================================== */
+    function applyFromStatusPayload(data) {
+        if (!data || typeof data !== "object") return;
+        if (typeof data.snow_enabled === "boolean") setSnow(data.snow_enabled, true);
+        if (typeof data.banner_enabled === "boolean") setBanner(data, true);
     }
 
     function syncFromServer() {
@@ -221,38 +396,60 @@
             }
             fetch(url, { method: "POST", headers, body: "{}" })
                 .then((r) => (r.ok ? r.json() : null))
-                .then((data) => {
-                    if (data && typeof data.snow_enabled === "boolean") {
-                        set(data.snow_enabled, true);
-                    }
-                })
+                .then((data) => { if (data) applyFromStatusPayload(data); })
                 .catch(() => {});
         } else {
             try {
-                const localSnow = localStorage.getItem(LOCAL_KEY);
-                if (localSnow === "1") set(true, true);
-                else if (localSnow === "0") set(false, true);
+                const localSnow = localStorage.getItem(SNOW_LOCAL_KEY);
+                if (localSnow === "1") setSnow(true, true);
+                else if (localSnow === "0") setSnow(false, true);
+                const rawBanner = localStorage.getItem(BANNER_LOCAL_KEY);
+                if (rawBanner) setBanner(JSON.parse(rawBanner), true);
             } catch {}
         }
     }
 
     window.addEventListener("resize", () => {
-        if (active) resize();
+        if (snowActive) resizeSnow();
+        if (bannerEl) updateBannerOffset();
     }, { passive: true });
 
     document.addEventListener("visibilitychange", () => {
-        if (active && document.visibilityState === "visible" && !rafId) {
+        if (snowActive && document.visibilityState === "visible" && !rafId) {
             lastTs = 0;
-            rafId = window.requestAnimationFrame(tick);
+            rafId = window.requestAnimationFrame(tickSnow);
         }
     });
 
-    // Okamžitě aplikuj poslední známý stav z cache (bez probliknutí), server ho případně aktualizuje
-    if (readCached()) start();
+    // Okamžitá reakce na přepnutí CZ | EN na libovolné stránce
+    document.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest(".lang-btn") : null;
+        if (btn && bannerState) {
+            window.setTimeout(renderBanner, 0);
+        }
+    });
+
+    if (readSnowCached()) startSnow();
+    const cachedBanner = readBannerCached();
+    if (cachedBanner) {
+        bannerState = cachedBanner;
+        renderBanner();
+    }
 
     window.KiggsSnow = {
-        set,
+        set: setSnow,
         sync: syncFromServer,
-        isActive: () => active
+        isActive: () => snowActive
+    };
+
+    window.KiggsBanner = {
+        set: setBanner,
+        refresh: renderBanner,
+        themes: BANNER_THEMES
+    };
+
+    window.KiggsSiteEffects = {
+        apply: applyFromStatusPayload,
+        sync: syncFromServer
     };
 })();

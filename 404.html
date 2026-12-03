@@ -41,7 +41,7 @@ body {
 
 .lang-switch {
     position: fixed;
-    top: max(14px, env(safe-area-inset-top));
+    top: calc(max(14px, env(safe-area-inset-top)) + var(--kiggs-banner-h, 0px));
     right: max(14px, env(safe-area-inset-right));
     display: inline-flex;
     align-items: center;

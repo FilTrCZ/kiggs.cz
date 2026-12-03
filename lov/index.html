@@ -2886,9 +2886,7 @@ if (IS_ONLINE && sb) {
             const { data: st } = await sb.rpc("get_trail_status", {});
             isEnabled = Boolean(st && st.enabled);
             if (st && st.teaser_message) teaserText = st.teaser_message;
-            if (window.KiggsSnow && st && typeof st.snow_enabled === "boolean") {
-                window.KiggsSnow.set(st.snow_enabled, true);
-            }
+            if (window.KiggsSiteEffects && st) window.KiggsSiteEffects.apply(st);
         } catch { isEnabled = false; }
     } else {
         const localFlag = getStorage("kiggs_trail_local_enabled", "");
@@ -2899,6 +2897,10 @@ if (IS_ONLINE && sb) {
         const localSnow = getStorage("kiggs_snow_local_enabled", "");
         if (window.KiggsSnow && (localSnow === "1" || localSnow === "0")) {
             window.KiggsSnow.set(localSnow === "1", true);
+        }
+        const localBanner = getStorage("kiggs_banner_local_v1", "");
+        if (window.KiggsBanner && localBanner) {
+            try { window.KiggsBanner.set(JSON.parse(localBanner), true); } catch {}
         }
     }
 

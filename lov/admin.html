@@ -64,6 +64,37 @@ body {
     gap: 10px;
 }
 
+.hub-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    flex-wrap: wrap;
+}
+
+.hub-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.83rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hub-link:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.hub-link.is-active { background: var(--accent); color: #060d18; }
+.hub-link.is-ice { color: #7dd3fc; }
+.hub-link.is-ice:hover { background: rgba(56, 189, 248, 0.14); color: #e0f2fe; }
+
 .pill {
     display: inline-flex;
     align-items: center;
@@ -512,10 +543,14 @@ h2 { font-size: 1.08rem; }
 
 <main class="wrap">
     <div class="topbar">
-        <a href="../index.html" class="pill">← Zpět na kiggs.cz</a>
+        <a href="../index.html" class="pill">← kiggs.cz</a>
+        <nav class="hub-nav is-hidden" id="hub-nav" aria-label="Sekce Velína">
+            <a href="../admin/" class="hub-link">🌐 Web</a>
+            <a href="admin.html" class="hub-link is-active" aria-current="page">🐾 Paw Trail</a>
+            <a href="../displej/" class="hub-link is-ice">🖥️ LED Displej</a>
+        </nav>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <a href="index.html" class="pill">🗺️ Otevřít Paw Trail</a>
-            <a href="../displej/" class="pill is-hidden" id="matrix-link-btn" style="color:#38bdf8;border-color:rgba(56,189,248,0.42);">🖥️ LED Displej</a>
+            <a href="index.html" class="pill">🗺️ Otevřít hru</a>
             <button type="button" class="pill is-hidden" id="admin-help-btn" style="color:var(--accent);border-color:var(--border-accent);">❓ Nápověda</button>
             <button type="button" class="pill is-hidden" id="logout-btn">Odhlásit se</button>
         </div>
@@ -561,7 +596,7 @@ h2 { font-size: 1.08rem; }
         <section class="panel">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                 <div>
-                    <h1>Velín <span>smečky</span> 🐾</h1>
+                    <h1>Paw Trail — <span>Velín hry</span> 🐾</h1>
                     <p class="sub" id="admin-identity">Přihlášený účet</p>
                 </div>
                 <span class="pill" id="admin-counters">0 rozhleden • 0 nálezů</span>
@@ -584,17 +619,6 @@ h2 { font-size: 1.08rem; }
                     <input id="teaser-input" type="text" style="flex:1;min-width:220px;" placeholder="Paw Trail (Kiggs × Pobar) startuje už brzy 🐾">
                     <button type="button" class="btn" id="save-teaser-btn">Uložit text</button>
                 </div>
-            </div>
-
-            <div class="status-bar">
-                <div>
-                    <div class="state-badge is-off" id="snow-badge">
-                        <span class="state-dot"></span>
-                        <span id="snow-label">SNĚŽENÍ JE VYPNUTÉ</span>
-                    </div>
-                    <p class="sub" style="margin-top:4px;">Vánoční atmosféra — jemné sněžení po celém webu (<code>kiggs.cz</code>, Paw Trail i tajná zóna).</p>
-                </div>
-                <button type="button" class="btn ice" id="toggle-snow-btn">❄️ Zapnout sněžení</button>
             </div>
             <div class="msg" id="status-msg"></div>
         </section>
@@ -783,8 +807,8 @@ h2 { font-size: 1.08rem; }
         <p class="sub">Stručný tahák pro správce Paw Trail (Kiggs × Pobar). Všichni přidaní admini mají stejná práva.</p>
 
         <div class="help-card">
-            <h3>🚀 1. Zamčení/spuštění hry &amp; ❄️ Vánoční sněžení</h3>
-            <p>Horní přepínač ovládá tlačítko <strong>Paw Trail</strong> na hlavní stránce i přístup na <code>/lov/</code>. I když je hra zamčená pro veřejnost, <strong>přihlášení admini vidí náhled hry</strong> a mohou testovat rozhledny i QR kódy. Přepínačem <strong>Sněžení</strong> můžeš kdykoliv zapnout či vypnout jemné padání sněhu po celém webu pro všechny návštěvníky.</p>
+            <h3>🚀 1. Zamčení a spuštění hry</h3>
+            <p>Horní přepínač ovládá tlačítko <strong>Paw Trail</strong> na hlavní stránce i přístup na <code>/lov/</code>. I když je hra zamčená pro veřejnost, <strong>přihlášení admini vidí náhled hry</strong> a mohou testovat rozhledny i QR kódy. Globální nastavení celého webu (sněžení, oznamovací lišta, rozcestník) najdeš nahoře v sekci <strong>🌐 Web</strong> (<code>/admin/</code>).</p>
         </div>
 
         <div class="help-card">
@@ -835,11 +859,9 @@ const sb = IS_ONLINE ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABA
 
 const LOCAL_ENABLED_KEY = "kiggs_trail_local_enabled";
 const LOCAL_TEASER_KEY = "kiggs_trail_local_teaser";
-const LOCAL_SNOW_KEY = "kiggs_snow_local_enabled";
 
 let localMode = false;
 let trailEnabled = false;
-let snowEnabled = false;
 let darkQrStyle = false;
 let showStickerPreview = true;
 let lastGeneratedUrl = "";
@@ -904,20 +926,6 @@ function renderTrailStatusUI(enabled, teaser) {
     btn.textContent = trailEnabled ? "🔒 Zamknout Paw Trail" : "🚀 Spustit Paw Trail";
     btn.className = trailEnabled ? "btn danger" : "btn green";
     if (teaser != null) input.value = teaser;
-}
-
-function renderSnowStatusUI(enabled) {
-    snowEnabled = Boolean(enabled);
-    const badge = document.getElementById("snow-badge");
-    const label = document.getElementById("snow-label");
-    const btn = document.getElementById("toggle-snow-btn");
-
-    badge.classList.toggle("is-snow", snowEnabled);
-    badge.classList.toggle("is-off", !snowEnabled);
-    label.textContent = snowEnabled ? "❄️ SNĚŽENÍ JE ZAPNUTÉ (Vánoční režim)" : "SNĚŽENÍ JE VYPNUTÉ";
-    btn.textContent = snowEnabled ? "Vypnout sněžení" : "❄️ Zapnout sněžení";
-    btn.className = snowEnabled ? "btn danger" : "btn ice";
-    if (window.KiggsSnow) window.KiggsSnow.set(snowEnabled, true);
 }
 
 function renderGrantPlayerOptions() {
@@ -1199,11 +1207,9 @@ async function loadDashboard() {
     if (localMode) {
         const enabled = localStorage.getItem(LOCAL_ENABLED_KEY) === "1";
         const teaser = localStorage.getItem(LOCAL_TEASER_KEY) || CFG.DEFAULT_TEASER_MESSAGE;
-        const snow = localStorage.getItem(LOCAL_SNOW_KEY) === "1";
         document.getElementById("admin-identity").textContent = "Lokální testovací režim — změny platí jen v tomto prohlížeči";
         document.getElementById("admin-counters").textContent = `${(CFG.DEMO_SPOTS || []).length} demo rozhleden`;
         renderTrailStatusUI(enabled, teaser);
-        renderSnowStatusUI(snow);
 
         loadedSpots = CFG.DEMO_SPOTS || [];
         loadedPlayers = [];
@@ -1235,7 +1241,7 @@ async function loadDashboard() {
     document.getElementById("admin-identity").textContent = `Přihlášen jako ${info.email} • Ověřený přístup smečky`;
     document.getElementById("admin-counters").textContent = `${info.spots_count} rozhleden • ${info.claims_count} nálezů`;
     renderTrailStatusUI(info.trail_enabled, info.teaser_message);
-    renderSnowStatusUI(Boolean(info.snow_enabled));
+    if (window.KiggsSnow && typeof info.snow_enabled === "boolean") window.KiggsSnow.set(info.snow_enabled, true);
 
     let playersErr = "";
     let adminsErr = "";
@@ -1334,16 +1340,16 @@ async function loadDashboard() {
 function showAdminView() {
     document.getElementById("login-view").classList.add("is-hidden");
     document.getElementById("admin-view").classList.remove("is-hidden");
+    document.getElementById("hub-nav").classList.remove("is-hidden");
     document.getElementById("logout-btn").classList.remove("is-hidden");
     document.getElementById("admin-help-btn").classList.remove("is-hidden");
-    document.getElementById("matrix-link-btn").classList.remove("is-hidden");
 }
 
 function showLoginView() {
     document.getElementById("admin-view").classList.add("is-hidden");
+    document.getElementById("hub-nav").classList.add("is-hidden");
     document.getElementById("logout-btn").classList.add("is-hidden");
     document.getElementById("admin-help-btn").classList.add("is-hidden");
-    document.getElementById("matrix-link-btn").classList.add("is-hidden");
     document.getElementById("help-backdrop").classList.remove("is-open");
     document.getElementById("login-view").classList.remove("is-hidden");
 }
@@ -1594,24 +1600,6 @@ document.getElementById("save-teaser-btn").addEventListener("click", async () =>
         } else {
             await sbAdminRpc("admin_set_trail_status", { p_enabled: trailEnabled, p_teaser_message: teaser });
             showMsg("status-msg", "Text uložen ✓", "ok");
-        }
-    } catch (err) {
-        showMsg("status-msg", err.message, "err");
-    }
-});
-
-document.getElementById("toggle-snow-btn").addEventListener("click", async () => {
-    const next = !snowEnabled;
-    showMsg("status-msg", "Ukládám nastavení sněžení…");
-    try {
-        if (localMode) {
-            localStorage.setItem(LOCAL_SNOW_KEY, next ? "1" : "0");
-            renderSnowStatusUI(next);
-            showMsg("status-msg", next ? "❄️ Sněžení je lokálně ZAPNUTÉ." : "Sněžení je lokálně vypnuté.", "ok");
-        } else {
-            const res = await sbAdminRpc("admin_set_snow_enabled", { p_enabled: next });
-            renderSnowStatusUI(res && res.snow_enabled);
-            showMsg("status-msg", res && res.snow_enabled ? "❄️ Vánoční sněžení je teď ZAPNUTÉ na celém webu!" : "Sněžení je vypnuté.", "ok");
         }
     } catch (err) {
         showMsg("status-msg", err.message, "err");
