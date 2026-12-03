@@ -882,6 +882,7 @@ body {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="config.js"></script>
+<script src="../snow.js"></script>
 <script>
 const CFG = window.KIGGS_LOV_CONFIG || { DEMO_SPOTS: [], GPS_RADIUS_METERS: 300 };
 const IS_ONLINE = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
@@ -2885,6 +2886,9 @@ if (IS_ONLINE && sb) {
             const { data: st } = await sb.rpc("get_trail_status", {});
             isEnabled = Boolean(st && st.enabled);
             if (st && st.teaser_message) teaserText = st.teaser_message;
+            if (window.KiggsSnow && st && typeof st.snow_enabled === "boolean") {
+                window.KiggsSnow.set(st.snow_enabled, true);
+            }
         } catch { isEnabled = false; }
     } else {
         const localFlag = getStorage("kiggs_trail_local_enabled", "");
@@ -2892,6 +2896,10 @@ if (IS_ONLINE && sb) {
         else if (localFlag === "0") isEnabled = false;
         const localTeaser = getStorage("kiggs_trail_local_teaser", "");
         if (localTeaser) teaserText = localTeaser;
+        const localSnow = getStorage("kiggs_snow_local_enabled", "");
+        if (window.KiggsSnow && (localSnow === "1" || localSnow === "0")) {
+            window.KiggsSnow.set(localSnow === "1", true);
+        }
     }
 
     lastServerTeaserCs = teaserText;

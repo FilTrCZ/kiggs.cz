@@ -206,6 +206,13 @@ h2 { font-size: 1.08rem; }
 }
 .btn.danger:hover { background: rgba(255, 107, 107, 0.25); }
 
+.btn.ice {
+    background: linear-gradient(135deg, #38bdf8 0%, #bae6fd 100%);
+    color: #061325;
+    border-color: transparent;
+}
+.btn.ice:hover { background: linear-gradient(135deg, #7dd3fc 0%, #e0f2fe 100%); }
+
 .divider {
     display: flex;
     align-items: center;
@@ -254,6 +261,16 @@ h2 { font-size: 1.08rem; }
 .state-badge.is-live .state-dot {
     background: var(--green);
     box-shadow: 0 0 12px var(--green);
+}
+
+.state-badge.is-off .state-dot {
+    background: rgba(226, 232, 240, 0.35);
+    box-shadow: none;
+}
+
+.state-badge.is-snow .state-dot {
+    background: #7dd3fc;
+    box-shadow: 0 0 14px #38bdf8;
 }
 
 .grid {
@@ -568,6 +585,17 @@ h2 { font-size: 1.08rem; }
                     <button type="button" class="btn" id="save-teaser-btn">Uložit text</button>
                 </div>
             </div>
+
+            <div class="status-bar">
+                <div>
+                    <div class="state-badge is-off" id="snow-badge">
+                        <span class="state-dot"></span>
+                        <span id="snow-label">SNĚŽENÍ JE VYPNUTÉ</span>
+                    </div>
+                    <p class="sub" style="margin-top:4px;">Vánoční atmosféra — jemné sněžení po celém webu (<code>kiggs.cz</code>, Paw Trail i tajná zóna).</p>
+                </div>
+                <button type="button" class="btn ice" id="toggle-snow-btn">❄️ Zapnout sněžení</button>
+            </div>
             <div class="msg" id="status-msg"></div>
         </section>
 
@@ -755,8 +783,8 @@ h2 { font-size: 1.08rem; }
         <p class="sub">Stručný tahák pro správce Paw Trail (Kiggs × Pobar). Všichni přidaní admini mají stejná práva.</p>
 
         <div class="help-card">
-            <h3>🚀 1. Zamčení a spuštění hry</h3>
-            <p>Horní přepínač ovládá tlačítko <strong>Paw Trail</strong> na hlavní stránce i přístup na <code>/lov/</code>. I když je hra zamčená pro veřejnost, <strong>přihlášení admini vidí náhled hry</strong> a mohou testovat rozhledny i QR kódy.</p>
+            <h3>🚀 1. Zamčení/spuštění hry &amp; ❄️ Vánoční sněžení</h3>
+            <p>Horní přepínač ovládá tlačítko <strong>Paw Trail</strong> na hlavní stránce i přístup na <code>/lov/</code>. I když je hra zamčená pro veřejnost, <strong>přihlášení admini vidí náhled hry</strong> a mohou testovat rozhledny i QR kódy. Přepínačem <strong>Sněžení</strong> můžeš kdykoliv zapnout či vypnout jemné padání sněhu po celém webu pro všechny návštěvníky.</p>
         </div>
 
         <div class="help-card">
@@ -799,6 +827,7 @@ h2 { font-size: 1.08rem; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
 <script src="config.js"></script>
+<script src="../snow.js"></script>
 <script>
 const CFG = window.KIGGS_LOV_CONFIG || { SITE_URL: "https://kiggs.cz/lov/" };
 const IS_ONLINE = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
@@ -806,9 +835,11 @@ const sb = IS_ONLINE ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABA
 
 const LOCAL_ENABLED_KEY = "kiggs_trail_local_enabled";
 const LOCAL_TEASER_KEY = "kiggs_trail_local_teaser";
+const LOCAL_SNOW_KEY = "kiggs_snow_local_enabled";
 
 let localMode = false;
 let trailEnabled = false;
+let snowEnabled = false;
 let darkQrStyle = false;
 let showStickerPreview = true;
 let lastGeneratedUrl = "";
@@ -873,6 +904,20 @@ function renderTrailStatusUI(enabled, teaser) {
     btn.textContent = trailEnabled ? "🔒 Zamknout Paw Trail" : "🚀 Spustit Paw Trail";
     btn.className = trailEnabled ? "btn danger" : "btn green";
     if (teaser != null) input.value = teaser;
+}
+
+function renderSnowStatusUI(enabled) {
+    snowEnabled = Boolean(enabled);
+    const badge = document.getElementById("snow-badge");
+    const label = document.getElementById("snow-label");
+    const btn = document.getElementById("toggle-snow-btn");
+
+    badge.classList.toggle("is-snow", snowEnabled);
+    badge.classList.toggle("is-off", !snowEnabled);
+    label.textContent = snowEnabled ? "❄️ SNĚŽENÍ JE ZAPNUTÉ (Vánoční režim)" : "SNĚŽENÍ JE VYPNUTÉ";
+    btn.textContent = snowEnabled ? "Vypnout sněžení" : "❄️ Zapnout sněžení";
+    btn.className = snowEnabled ? "btn danger" : "btn ice";
+    if (window.KiggsSnow) window.KiggsSnow.set(snowEnabled, true);
 }
 
 function renderGrantPlayerOptions() {
@@ -1154,9 +1199,11 @@ async function loadDashboard() {
     if (localMode) {
         const enabled = localStorage.getItem(LOCAL_ENABLED_KEY) === "1";
         const teaser = localStorage.getItem(LOCAL_TEASER_KEY) || CFG.DEFAULT_TEASER_MESSAGE;
+        const snow = localStorage.getItem(LOCAL_SNOW_KEY) === "1";
         document.getElementById("admin-identity").textContent = "Lokální testovací režim — změny platí jen v tomto prohlížeči";
         document.getElementById("admin-counters").textContent = `${(CFG.DEMO_SPOTS || []).length} demo rozhleden`;
         renderTrailStatusUI(enabled, teaser);
+        renderSnowStatusUI(snow);
 
         loadedSpots = CFG.DEMO_SPOTS || [];
         loadedPlayers = [];
@@ -1188,6 +1235,7 @@ async function loadDashboard() {
     document.getElementById("admin-identity").textContent = `Přihlášen jako ${info.email} • Ověřený přístup smečky`;
     document.getElementById("admin-counters").textContent = `${info.spots_count} rozhleden • ${info.claims_count} nálezů`;
     renderTrailStatusUI(info.trail_enabled, info.teaser_message);
+    renderSnowStatusUI(Boolean(info.snow_enabled));
 
     let playersErr = "";
     let adminsErr = "";
@@ -1546,6 +1594,24 @@ document.getElementById("save-teaser-btn").addEventListener("click", async () =>
         } else {
             await sbAdminRpc("admin_set_trail_status", { p_enabled: trailEnabled, p_teaser_message: teaser });
             showMsg("status-msg", "Text uložen ✓", "ok");
+        }
+    } catch (err) {
+        showMsg("status-msg", err.message, "err");
+    }
+});
+
+document.getElementById("toggle-snow-btn").addEventListener("click", async () => {
+    const next = !snowEnabled;
+    showMsg("status-msg", "Ukládám nastavení sněžení…");
+    try {
+        if (localMode) {
+            localStorage.setItem(LOCAL_SNOW_KEY, next ? "1" : "0");
+            renderSnowStatusUI(next);
+            showMsg("status-msg", next ? "❄️ Sněžení je lokálně ZAPNUTÉ." : "Sněžení je lokálně vypnuté.", "ok");
+        } else {
+            const res = await sbAdminRpc("admin_set_snow_enabled", { p_enabled: next });
+            renderSnowStatusUI(res && res.snow_enabled);
+            showMsg("status-msg", res && res.snow_enabled ? "❄️ Vánoční sněžení je teď ZAPNUTÉ na celém webu!" : "Sněžení je vypnuté.", "ok");
         }
     } catch (err) {
         showMsg("status-msg", err.message, "err");

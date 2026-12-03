@@ -66,6 +66,8 @@ a:hover { text-decoration: underline; }
     </div>
 </main>
 
+<script src="config.js"></script>
+<script src="../snow.js"></script>
 <script>
 const LANG_KEY = "kiggs_lang";
 function applyLang(lang) {
@@ -95,6 +97,7 @@ document.querySelectorAll(".lang-btn").forEach((btn) => {
 let savedLang = "cs";
 try { if (localStorage.getItem(LANG_KEY) === "en") savedLang = "en"; } catch {}
 applyLang(savedLang);
+if (window.KiggsSnow) window.KiggsSnow.sync();
 </script>
 </body>
 </html>
