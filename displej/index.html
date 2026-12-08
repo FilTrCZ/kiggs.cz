@@ -583,12 +583,24 @@ hr.sep {
                 <div style="width:96px" class="field"><label for="in-dur">Notifikace (s)</label><input id="in-dur" type="number" min="2" max="120" value="12"></div>
             </div>
             <div class="field">
-                <label for="in-text">Text zprávy (podporuje českou diakritiku)</label>
-                <input id="in-text" placeholder="Např. Už jsem na cestě domů! 🐾">
+                <label for="in-text">Text zprávy (česká diakritika + smajlíky z Androidu)</label>
+                <input id="in-text" placeholder="Např. Miluju tě ❤️ nebo Už jedu domů! 🚗">
             </div>
-            <div class="row">
+            <div class="row" id="emoji-bar" style="gap:6px;margin-top:8px"></div>
+            <div class="row" style="margin-top:10px">
                 <button class="btn btn-primary" type="button" onclick="sendNotify()">🔔 Zobrazit notifikaci hned</button>
                 <button class="btn" type="button" onclick="sendMessage()">📌 Uložit na Nástěnku</button>
+            </div>
+            <div class="field" style="margin-top:10px">
+                <label>Rychlé vzkazy (1 klik rovnou na displej):</label>
+                <div class="row" style="gap:6px">
+                    <button class="btn" type="button" onclick="quickMsg('VZKAZ','Miluju tě ❤️','#ff4d8d')">❤️ Miluju tě</button>
+                    <button class="btn" type="button" onclick="quickMsg('CESTA','Jedu domů! 🚗','#38bdf8')">🚗 Jedu domů</button>
+                    <button class="btn" type="button" onclick="quickMsg('PAUZA','Dáme kafe? ☕','#f59e0b')">☕ Kafe?</button>
+                    <button class="btn" type="button" onclick="quickMsg('KUCHYNĚ','Jídlo hotové! 🍕','#22c55e')">🍕 Jídlo!</button>
+                    <button class="btn" type="button" onclick="quickMsg('PEJSEK','Vyvenčit psa! 🐶','#a855f7')">🐶 Venčit</button>
+                    <button class="btn" type="button" onclick="quickMsg('NOC','Dobrou noc 💤🌙','#6366f1')">💤 Dobrou noc</button>
+                </div>
             </div>
         </div>
 
@@ -1007,6 +1019,35 @@ function sendNotify() {
     if (!text) { toast("Napiš text notifikace"); return; }
     sendCmd("notify", { title, text, color, duration }, "🔔 Notifikace odeslána na displej!");
 }
+
+function quickMsg(title, text, color) {
+    const duration = Math.max(2, Math.min(120, parseInt(document.getElementById("in-dur").value, 10) || 12));
+    sendCmd("notify", { title, text, color, duration }, "Odesláno: " + text);
+}
+
+function insertEmoji(ch) {
+    const el = document.getElementById("in-text");
+    const s = el.selectionStart ?? el.value.length;
+    const e = el.selectionEnd ?? el.value.length;
+    el.value = el.value.slice(0, s) + ch + el.value.slice(e);
+    el.focus();
+    el.setSelectionRange(s + ch.length, s + ch.length);
+}
+
+(function initEmojiBar() {
+    const bar = document.getElementById("emoji-bar");
+    if (!bar) return;
+    ["❤️","🥰","😘","😂","😊","😎","🥳","👍","🔥","⭐","🐶","🐾","☕","🍕","🍺","🏠","🚗","🎵","💤","🎉","💩","⚠️"].forEach((ch) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn";
+        b.style.padding = "5px 9px";
+        b.style.fontSize = "1rem";
+        b.textContent = ch;
+        b.onclick = () => insertEmoji(ch);
+        bar.appendChild(b);
+    });
+})();
 
 function sendMessage() {
     const title = document.getElementById("in-title").value.trim() || "NÁSTĚNKA";
