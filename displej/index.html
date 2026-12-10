@@ -544,6 +544,15 @@ hr.sep {
                            style="width:62px;padding:6px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(6,13,24,.9);color:var(--text);text-align:center">
                     <span>s</span>
                 </div>
+                <div style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--muted)">
+                    <span>Přechod</span>
+                    <select id="sel-trans" onchange="saveCarouselQuick()"
+                            style="padding:6px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(6,13,24,.9);color:var(--text)">
+                        <option value="1">Prolnutí</option>
+                        <option value="2">Posun (Slide)</option>
+                        <option value="0">Bez přechodu</option>
+                    </select>
+                </div>
             </div>
             <div class="row">
                 <button class="btn" type="button" onclick="sendCmd('refresh_pobar', {}, 'Vyžádána obnova Vztahu & Po-Barky')">↻ Obnovit Vztah &amp; Po-Barky</button>
@@ -615,6 +624,7 @@ hr.sep {
                     <label for="c-night-style">Styl v noci</label>
                     <select id="c-night-style">
                         <option value="1">Červené noční hodiny</option>
+                        <option value="2">Retro Nixie hodiny</option>
                         <option value="0">Úplně zhasnout</option>
                     </select>
                 </div>
@@ -868,6 +878,9 @@ function renderUI(fillForms) {
     if (document.activeElement !== document.getElementById("in-caro-sec") && state.carouselSec) {
         document.getElementById("in-caro-sec").value = state.carouselSec;
     }
+    if (document.activeElement !== document.getElementById("sel-trans") && state.transStyle !== undefined) {
+        document.getElementById("sel-trans").value = String(state.transStyle);
+    }
 
     if (fillForms && hasState) {
         document.getElementById("rng-bright").value = state.brightness ?? 64;
@@ -1008,7 +1021,8 @@ function setAppDuration(id, sec) {
 function saveCarouselQuick() {
     const carousel = document.getElementById("chk-carousel").checked;
     const carouselSec = Math.max(3, Math.min(300, parseInt(document.getElementById("in-caro-sec").value, 10) || 15));
-    sendCmd("config", { carousel, carouselSec }, carousel ? "Kolotoč zapnut" : "Kolotoč vypnut");
+    const transStyle = parseInt(document.getElementById("sel-trans").value, 10);
+    sendCmd("config", { carousel, carouselSec, transStyle }, "Nastavení střídání a přechodu uloženo");
 }
 
 function sendNotify() {
