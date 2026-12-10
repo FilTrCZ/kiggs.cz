@@ -695,6 +695,33 @@ hr.sep {
             </div>
         </details>
 
+        <!-- FIRMWARE & REMOTE CLOUD OTA -->
+        <details>
+            <summary>Firmware &amp; Vzdálená aktualizace (Cloud OTA)</summary>
+            <p class="sub" id="fw-info" style="margin-bottom:10px">
+                Aktuální verze displeje: <strong id="fw-cur">—</strong> &middot;
+                Nejnovější na kiggs.cz: <strong id="fw-latest">—</strong>
+            </p>
+            <p class="sub" id="fw-notes" style="margin-bottom:10px;color:var(--cyan)"></p>
+            <div class="row" style="margin-bottom:10px">
+                <label class="chk-label">
+                    <input type="checkbox" id="c-auto-upd" onchange="saveAutoUpdate()">
+                    Automatické aktualizace na tomto displeji (1× za 12 h)
+                </label>
+            </div>
+            <div class="row">
+                <button class="btn btn-primary" type="button" onclick="triggerCloudOta(false, false)">🚀 Aktualizovat tento displej</button>
+                <button class="btn" type="button" onclick="triggerCloudOta(true, false)">↻ Vynutit přehrání FW</button>
+                <button class="btn btn-cyan" type="button" onclick="triggerFleetOta()">🌐 Aktualizovat VŠECHNY displeje</button>
+            </div>
+            <div class="row" style="margin-top:10px">
+                <div class="field">
+                    <label for="in-ota-url">Volitelná přímá URL .bin (prázdné = automaticky podle manifest.json a čipu)</label>
+                    <input id="in-ota-url" placeholder="https://kiggs.cz/displej/fw/matrix-esp32-2.5.bin">
+                </div>
+            </div>
+        </details>
+
         <!-- PAIRING & COMMAND LOG -->
         <details id="pairing-details">
             <summary>Párování s ESP32 (Cloud Token) &amp; Historie příkazů</summary>
@@ -827,6 +854,16 @@ function renderUI(fillForms) {
     document.getElementById("st-sys").textContent = hasState
         ? `${state.ip || "—"} · ${state.freeHeap ? Math.round(state.freeHeap / 1024) + " KB" : "—"}${state.fwVersion ? " · v" + state.fwVersion : ""}`
         : "—";
+    const fwCurEl = document.getElementById("fw-cur");
+    if (fwCurEl) {
+        fwCurEl.textContent = hasState && state.fwVersion
+            ? `v${state.fwVersion} (${state.chip || "esp32"})${state.otaStatus ? " · " + state.otaStatus : ""}`
+            : "—";
+    }
+    const autoUpdEl = document.getElementById("c-auto-upd");
+    if (autoUpdEl && fillForms && hasState) {
+        autoUpdEl.checked = state.autoUpdate !== false;
+    }
 
     // Screens grid
     const focusedDur = document.activeElement?.dataset?.durApp || null;
@@ -1029,9 +1066,47 @@ async function renameCurrentDevice() {
     }
 }
 
+async function loadFwManifest() {
+    try {
+        const r = await fetch("/displej/fw/manifest.json?t=" + Date.now());
+        if (!r.ok) return;
+        const m = await r.json();
+        const el = document.getElementById("fw-latest");
+        if (el) el.textContent = m.version ? ("v" + m.version) : "—";
+        const notes = document.getElementById("fw-notes");
+        if (notes && m.notes) notes.textContent = "Novinky: " + m.notes;
+    } catch (_) {}
+}
+
+function saveAutoUpdate() {
+    const autoUpdate = document.getElementById("c-auto-upd").checked;
+    sendCmd("config", { autoUpdate }, autoUpdate ? "Auto-aktualizace zapnuta" : "Auto-aktualizace vypnuta");
+}
+
+function triggerCloudOta(force, customOnly) {
+    const url = document.getElementById("in-ota-url").value.trim();
+    const label = url ? "z vlastní URL" : (force ? "vynuceně z manifest.json" : "podle manifest.json");
+    if (!confirm(`Spustit vzdálenou aktualizaci displeje (${activeDeviceId}) ${label}?`)) return;
+    sendCmd("ota", { url, force: !!force }, "🚀 Příkaz OTA odeslán — sleduj průběh na displeji!");
+}
+
+async function triggerFleetOta() {
+    if (!confirm("Poslat příkaz k aktualizaci VŠEM připojeným displejům? (Aktualizují se jen ty, které mají starší verzi než manifest.json)")) return;
+    try {
+        const res = await rpc("admin_matrix_send_all", { p_action: "ota", p_payload: { force: false } });
+        toast(`🚀 Hromadný OTA update odeslán (${res?.count ?? "?"} displejů)`);
+        refreshState(false);
+    } catch (err) {
+        toast("Chyba (nahraj nejprve aktualizovaný matrix-setup.sql): " + err.message);
+    }
+}
+
 async function refreshState(fillForms = false) {
     try {
-        if (fillForms) await loadDeviceList();
+        if (fillForms) {
+            await loadDeviceList();
+            loadFwManifest();
+        }
         remoteData = await rpc("admin_matrix_get", { p_device_id: activeDeviceId });
         state = remoteData.state || {};
         renderUI(fillForms);
