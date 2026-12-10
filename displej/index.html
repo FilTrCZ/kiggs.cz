@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MatrixHub">
-<title>MatrixHub 96×48 — Vzdálená správa</title>
+<meta name="apple-mobile-web-app-title" content="Matrix Displej">
+<title>Matrix Displej 96×48 — Vzdálená správa</title>
 
 <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../images/app-icon-192.png">
@@ -480,7 +480,7 @@ hr.sep {
 <div class="wrap">
     <!-- LOGIN VIEW -->
     <div id="login-view" class="panel login-shell">
-        <h1>Matrix<span>Hub</span> 96×48</h1>
+        <h1>Matrix<span>Displej</span> 96×48</h1>
         <p class="sub">Soukromá vzdálená správa domácího LED displeje. Přihlas se svým admin účtem (stejný jako pro Velín smečky).</p>
 
         <button id="google-login-btn" class="btn btn-google" type="button">
@@ -508,7 +508,7 @@ hr.sep {
     <div id="admin-view" class="hidden" style="display:flex;flex-direction:column;gap:16px">
         <div class="topbar">
             <div>
-                <h1>Matrix<span>Hub</span> 96×48</h1>
+                <h1>Matrix<span>Displej</span> 96×48</h1>
                 <div class="sub" id="subtitle-info">Vzdálená správa přes cloud (kiggs.cz)</div>
             </div>
             <div class="topbar-right">
@@ -517,6 +517,23 @@ hr.sep {
                 <a href="../lov/admin.html" class="pill">🐾 Velín</a>
                 <button class="pill" type="button" onclick="refreshState(true)">↻ Obnovit</button>
                 <button class="pill" type="button" id="logout-btn">Odhlásit</button>
+            </div>
+        </div>
+
+        <!-- DEVICE SWITCHER (Multi-device cloud fleet) -->
+        <div class="panel" style="padding:12px 16px">
+            <div class="row" style="justify-content:space-between">
+                <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:200px">
+                    <span style="font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600">Displej</span>
+                    <select id="device-select" onchange="switchDevice(this.value)"
+                            style="flex:1;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(6,13,24,.9);color:var(--text);font:inherit;font-size:.88rem;font-weight:600">
+                        <option value="matrixhub-main">Hlavní displej (matrixhub-main)</option>
+                    </select>
+                </div>
+                <div class="row" style="gap:6px">
+                    <button class="btn" type="button" style="padding:7px 11px;font-size:.8rem" onclick="renameCurrentDevice()">✏️ Přejmenovat</button>
+                    <button class="btn" type="button" style="padding:7px 11px;font-size:.8rem" onclick="addNewDevice()">+ Nový displej</button>
+                </div>
             </div>
         </div>
 
@@ -707,7 +724,8 @@ hr.sep {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const CFG = window.KIGGS_LOV_CONFIG || {};
-const DEVICE_ID = "matrixhub-main";
+let activeDeviceId = localStorage.getItem("matrix_device_id") || "matrixhub-main";
+let deviceList = [];
 const sb = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY)
     ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
     : null;
@@ -807,7 +825,7 @@ function renderUI(fillForms) {
         ? `${state.rssi ?? "—"} dBm · ${state.mqttConnected ? "MQTT OK" : "MQTT vyp"}`
         : "—";
     document.getElementById("st-sys").textContent = hasState
-        ? `${state.ip || "—"} · ${state.freeHeap ? Math.round(state.freeHeap / 1024) + " KB" : "—"}`
+        ? `${state.ip || "—"} · ${state.freeHeap ? Math.round(state.freeHeap / 1024) + " KB" : "—"}${state.fwVersion ? " · v" + state.fwVersion : ""}`
         : "—";
 
     // Screens grid
@@ -940,9 +958,81 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
 
+async function loadDeviceList() {
+    try {
+        const res = await rpc("admin_matrix_list", {});
+        deviceList = res?.devices || [];
+        const sel = document.getElementById("device-select");
+        if (!sel || deviceList.length === 0) return;
+        const srvNow = res.server_now ? new Date(res.server_now) : new Date();
+        sel.innerHTML = "";
+        let found = false;
+        deviceList.forEach((d) => {
+            const opt = document.createElement("option");
+            opt.value = d.device_id;
+            const ageSec = d.last_seen_at ? (srvNow - new Date(d.last_seen_at)) / 1000 : 999999;
+            const dot = ageSec <= 45 ? "🟢" : (d.last_seen_at ? "🔴" : "⚪");
+            const city = d.city ? ` · ${d.city}` : "";
+            opt.textContent = `${dot} ${d.label || d.device_id}${city} (${d.device_id})`;
+            if (d.device_id === activeDeviceId) found = true;
+            sel.appendChild(opt);
+        });
+        if (!found && deviceList.length > 0) {
+            activeDeviceId = deviceList[0].device_id;
+            localStorage.setItem("matrix_device_id", activeDeviceId);
+        }
+        sel.value = activeDeviceId;
+    } catch (_) {
+        // Fallback when older SQL without admin_matrix_list is deployed
+    }
+}
+
+async function switchDevice(devId) {
+    if (!devId) return;
+    activeDeviceId = devId;
+    localStorage.setItem("matrix_device_id", devId);
+    loadedToken = "";
+    document.getElementById("token-box").textContent = "••••••••••••••••••••••••••••••••••••••••••••••••";
+    await refreshState(true);
+    toast("Přepnuto na displej: " + devId);
+}
+
+async function addNewDevice() {
+    const rawId = prompt("Zadej ID nového displeje (malá písmena/čísla/pomlčka, např. displej-petr):");
+    if (!rawId) return;
+    const cleanId = rawId.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    if (cleanId.length < 3) { toast("ID musí mít alespoň 3 znaky"); return; }
+    const label = prompt("Pojmenování displeje (např. Petr – Obývák):", cleanId) || cleanId;
+    try {
+        await rpc("admin_matrix_rename", { p_device_id: cleanId, p_label: label.trim() });
+        activeDeviceId = cleanId;
+        localStorage.setItem("matrix_device_id", cleanId);
+        await loadDeviceList();
+        await refreshState(true);
+        document.getElementById("pairing-details").open = true;
+        toast("Displej vytvořen — zkopíruj jeho Cloud Token níže!");
+    } catch (err) {
+        toast("Chyba (nahraj nejprve aktualizovaný matrix-setup.sql): " + err.message);
+    }
+}
+
+async function renameCurrentDevice() {
+    const cur = deviceList.find((d) => d.device_id === activeDeviceId);
+    const label = prompt("Nový název displeje:", cur?.label || state.deviceLabel || activeDeviceId);
+    if (label == null) return;
+    try {
+        await rpc("admin_matrix_rename", { p_device_id: activeDeviceId, p_label: label.trim() });
+        sendCmd("config", { deviceLabel: label.trim() }, "Displej přejmenován na: " + label.trim());
+        await loadDeviceList();
+    } catch (err) {
+        toast("Chyba: " + err.message);
+    }
+}
+
 async function refreshState(fillForms = false) {
     try {
-        remoteData = await rpc("admin_matrix_get", { p_device_id: DEVICE_ID });
+        if (fillForms) await loadDeviceList();
+        remoteData = await rpc("admin_matrix_get", { p_device_id: activeDeviceId });
         state = remoteData.state || {};
         renderUI(fillForms);
     } catch (err) {
@@ -955,7 +1045,7 @@ async function sendCmd(action, payload, okMsg) {
         await rpc("admin_matrix_send", {
             p_action: action,
             p_payload: payload || {},
-            p_device_id: DEVICE_ID
+            p_device_id: activeDeviceId
         });
         toast(okMsg || "Příkaz odeslán (do ~5 s se projeví)");
         refreshState(false);
@@ -1122,7 +1212,7 @@ function saveAdvancedConfig(reboot) {
 
 async function revealToken() {
     try {
-        const res = await rpc("admin_matrix_get_token", { p_device_id: DEVICE_ID, p_rotate: false });
+        const res = await rpc("admin_matrix_get_token", { p_device_id: activeDeviceId, p_rotate: false });
         loadedToken = res.device_token || "";
         document.getElementById("token-box").textContent = loadedToken || "(prázdný)";
     } catch (err) {
@@ -1140,7 +1230,7 @@ async function copyToken() {
 async function rotateToken() {
     if (!confirm("Vygenerovat nový Cloud Token? Starý přestane fungovat, dokud nový nevložíš do ESP32.")) return;
     try {
-        const res = await rpc("admin_matrix_get_token", { p_device_id: DEVICE_ID, p_rotate: true });
+        const res = await rpc("admin_matrix_get_token", { p_device_id: activeDeviceId, p_rotate: true });
         loadedToken = res.device_token || "";
         document.getElementById("token-box").textContent = loadedToken;
         toast("Nový Cloud Token vygenerován — vlož ho do ESP32!");

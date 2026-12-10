@@ -1,7 +1,7 @@
 {
-  "name": "MatrixHub — Správa displeje",
-  "short_name": "MatrixHub",
-  "description": "Vzdálená správa LED displeje MatrixHub 96x48 (kiggs.cz)",
+  "name": "Matrix Displej — Správa displeje",
+  "short_name": "Matrix Displej",
+  "description": "Vzdálená správa LED displeje Matrix Displej 96x48 (kiggs.cz)",
   "start_url": "/displej/",
   "scope": "/displej/",
   "display": "standalone",
