@@ -1,7 +1,7 @@
 {
-  "version": "2.12",
-  "size": 1507792,
-  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.12.bin",
-  "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.12.bin",
-  "notes": "Nové scény Matrix déšť, Pac-Man hodiny a Maják (místo lávové lampy a Nixie), chytrý filtr hudby proti HA dashboardu na Nest Hubu, víkendový čas nočního režimu a opravená diakritika v hláškách"
+  "version": "2.13",
+  "size": 1524144,
+  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.13.bin",
+  "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.13.bin",
+  "notes": "Noční Maják reagující na světelný senzor (místo Nixie), nová obrazovka Hodiny & Počasí s přepínáním data a teploty, a kompletní přepínač jazyka CZ / EN pro web i LED displej"
 }
