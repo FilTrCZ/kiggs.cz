@@ -649,11 +649,12 @@ hr.sep {
                 <div class="sub" id="subtitle-info">Vzdálená správa přes cloud (kiggs.cz)</div>
             </div>
             <div class="topbar-right">
+                <button class="pill" type="button" id="btn-lang" onclick="toggleLang()">🌐 EN</button>
                 <span id="conn-pill" class="pill offline"><span class="dot"></span><span id="conn-text">Načítám…</span></span>
-                <span id="pending-pill" class="pill pending hidden">⏳ Čeká: <span id="pending-cnt">0</span></span>
-                <a href="../lov/admin.html" class="pill">🐾 Velín</a>
-                <button class="pill" type="button" onclick="refreshState(true)">↻ Obnovit</button>
-                <button class="pill" type="button" id="logout-btn">Odhlásit</button>
+                <span id="pending-pill" class="pill pending hidden">⏳ <span data-i18n="pend">Čeká:</span> <span id="pending-cnt">0</span></span>
+                <a href="../lov/admin.html" class="pill" data-i18n="velin">🐾 Velín</a>
+                <button class="pill" type="button" onclick="refreshState(true)" data-i18n="refresh">↻ Obnovit</button>
+                <button class="pill" type="button" id="logout-btn" data-i18n="logout">Odhlásit</button>
             </div>
         </div>
 
@@ -661,15 +662,15 @@ hr.sep {
         <div class="panel" style="padding:12px 16px">
             <div class="row" style="justify-content:space-between">
                 <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:200px">
-                    <span style="font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600">Displej</span>
+                    <span style="font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600" data-i18n="disp">Displej</span>
                     <select id="device-select" onchange="switchDevice(this.value)"
                             style="flex:1;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(6,13,24,.9);color:var(--text);font:inherit;font-size:.88rem;font-weight:600">
                         <option value="matrixhub-main">Hlavní displej (matrixhub-main)</option>
                     </select>
                 </div>
                 <div class="row" style="gap:6px">
-                    <button class="btn" type="button" style="padding:7px 11px;font-size:.8rem" onclick="renameCurrentDevice()">✏️ Přejmenovat</button>
-                    <button class="btn" type="button" style="padding:7px 11px;font-size:.8rem" onclick="addNewDevice()">+ Nový displej</button>
+                    <button class="btn" type="button" style="padding:7px 11px;font-size:.8rem" onclick="renameCurrentDevice()" data-i18n="rename">✏️ Přejmenovat</button>
+                    <button class="btn" type="button" style="padding:7px 11px;font-size:.8rem" onclick="addNewDevice()" data-i18n="addDev">+ Nový displej</button>
                 </div>
             </div>
         </div>
@@ -677,53 +678,58 @@ hr.sep {
         <!-- TELEMETRY -->
         <div class="panel">
             <div class="stat-grid">
-                <div class="stat"><div class="k">Počasí</div><div class="v" id="st-weather">—</div></div>
-                <div class="stat"><div class="k">Jas / Senzor</div><div class="v" id="st-bright">—</div></div>
+                <div class="stat"><div class="k" data-i18n="stW">Počasí</div><div class="v" id="st-weather">—</div></div>
+                <div class="stat"><div class="k" data-i18n="stB">Jas / Senzor</div><div class="v" id="st-bright">—</div></div>
                 <div class="stat"><div class="k">Wi-Fi / MQTT</div><div class="v" id="st-net">—</div></div>
-                <div class="stat"><div class="k">IP / Volná RAM</div><div class="v" id="st-sys">—</div></div>
+                <div class="stat"><div class="k" data-i18n="stS">IP / Volná RAM</div><div class="v" id="st-sys">—</div></div>
             </div>
         </div>
 
         <!-- SCREENS & CAROUSEL -->
         <div class="panel">
-            <h2>Obrazovky &amp; Střídání</h2>
+            <h2 data-i18n="hApps">Obrazovky &amp; Střídání</h2>
             <div id="apps-grid" class="apps-grid">
-                <div class="sub">Čekám na první synchronizaci displeje…</div>
+                <div class="sub" data-i18n="waitSync">Čekám na první synchronizaci displeje…</div>
             </div>
             <div class="row" style="margin-top:4px">
-                <label class="chk-label"><input type="checkbox" id="chk-carousel" onchange="saveCarouselQuick()"> Automatické střídání (kolotoč)</label>
+                <label class="chk-label"><input type="checkbox" id="chk-carousel" onchange="saveCarouselQuick()"> <span data-i18n="chkCaro">Automatické střídání (kolotoč)</span></label>
                 <div style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--muted)">
-                    <span>Výchozí čas</span>
+                    <span data-i18n="defSec">Výchozí čas</span>
                     <input id="in-caro-sec" type="number" min="3" max="300" value="15" onchange="saveCarouselQuick()"
                            style="width:62px;padding:6px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(6,13,24,.9);color:var(--text);text-align:center">
                     <span>s</span>
                 </div>
                 <div style="display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--muted)">
-                    <span>Přechod</span>
+                    <span data-i18n="lblTrans">Přechod</span>
                     <select id="sel-trans" onchange="saveCarouselQuick()"
                             style="padding:6px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(6,13,24,.9);color:var(--text)">
-                        <option value="1">Prolnutí</option>
-                        <option value="2">Posun (Slide)</option>
-                        <option value="0">Bez přechodu</option>
+                        <option value="1" data-i18n="trFade">Prolnutí</option>
+                        <option value="2" data-i18n="trSlide">Posun (Slide)</option>
+                        <option value="0" data-i18n="trNone">Bez přechodu</option>
                     </select>
                 </div>
             </div>
+            <div class="row" style="margin-top:2px">
+                <span style="font-size:.82rem;color:var(--muted);font-weight:600" data-i18n="clkOpts">Hodiny &amp; Počasí:</span>
+                <label class="chk-label"><input type="checkbox" id="chk-clk-date" onchange="saveCarouselQuick()"> <span data-i18n="chkDate">Zobrazovat datum</span></label>
+                <label class="chk-label"><input type="checkbox" id="chk-clk-temp" onchange="saveCarouselQuick()"> <span data-i18n="chkTemp">Zobrazovat teplotu</span></label>
+            </div>
             <div class="row">
-                <button class="btn" type="button" onclick="sendCmd('refresh_pobar', {}, 'Vyžádána obnova Vztahu & Po-Barky')">↻ Obnovit Vztah &amp; Po-Barky</button>
-                <button class="btn" type="button" onclick="sendDemoDepartures()">🚌 Testovací odjezdy</button>
+                <button class="btn" type="button" onclick="sendCmd('refresh_pobar', {}, L('tPobar','Vyžádána obnova Vztahu & Po-Barky'))" data-i18n="btnPobar">↻ Obnovit Vztah &amp; Po-Barky</button>
+                <button class="btn" type="button" onclick="sendDemoDepartures()" data-i18n="btnTestDep">🚌 Testovací odjezdy</button>
             </div>
         </div>
 
         <!-- POWER & BRIGHTNESS -->
         <div class="panel">
-            <h2>Napájení &amp; Jas</h2>
+            <h2 data-i18n="hPwr">Napájení &amp; Jas</h2>
             <div class="row">
                 <button id="btn-power" class="btn btn-on" type="button" onclick="togglePower()">Displej: ZAP</button>
-                <label class="chk-label"><input type="checkbox" id="chk-auto-brt" onchange="saveBrightness(false)"> Automatický jas (GPIO 34)</label>
+                <label class="chk-label"><input type="checkbox" id="chk-auto-brt" onchange="saveBrightness(false)"> <span data-i18n="chkAutoBrt">Automatický jas (GPIO 34)</span></label>
             </div>
             <div>
                 <div class="row" style="justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:6px">
-                    <span>Manuální jas</span>
+                    <span data-i18n="manBrt">Manuální jas</span>
                     <strong id="brt-val" style="color:var(--text)">64</strong>
                 </div>
                 <input type="range" id="rng-bright" min="5" max="255" value="64"
@@ -731,111 +737,111 @@ hr.sep {
                        onchange="saveBrightness(true)">
             </div>
             <div class="row">
-                <button class="btn" type="button" onclick="calSensor('light')">☀️ Teď je SVĚTLO</button>
-                <button class="btn" type="button" onclick="calSensor('dark')">🌙 Teď je TMA</button>
+                <button class="btn" type="button" onclick="calSensor('light')" data-i18n="btnCalL">☀️ Teď je SVĚTLO</button>
+                <button class="btn" type="button" onclick="calSensor('dark')" data-i18n="btnCalD">🌙 Teď je TMA</button>
                 <span class="sub" id="cal-hint" style="font-size:.8rem"></span>
             </div>
         </div>
 
         <!-- MESSAGE & PRIORITY NOTIFICATION -->
         <div class="panel">
-            <h2>Vzkaz na nástěnku / Prioritní notifikace</h2>
+            <h2 data-i18n="hMsg">Vzkaz na nástěnku / Prioritní notifikace</h2>
             <div class="row">
-                <div class="field"><label for="in-title">Titulek</label><input id="in-title" value="INFO" maxlength="16"></div>
-                <div style="width:92px" class="field"><label for="in-color">Barva</label><input id="in-color" type="color" value="#00e5ff"></div>
-                <div style="width:96px" class="field"><label for="in-dur">Notifikace (s)</label><input id="in-dur" type="number" min="2" max="120" value="12"></div>
+                <div class="field"><label for="in-title" data-i18n="lblTit">Titulek</label><input id="in-title" value="INFO" maxlength="16"></div>
+                <div style="width:92px" class="field"><label for="in-color" data-i18n="lblCol">Barva</label><input id="in-color" type="color" value="#00e5ff"></div>
+                <div style="width:96px" class="field"><label for="in-dur" data-i18n="lblDur">Notifikace (s)</label><input id="in-dur" type="number" min="2" max="120" value="12"></div>
             </div>
             <div class="field">
-                <label for="in-text">Text zprávy (česká diakritika + smajlíky z Androidu)</label>
-                <input id="in-text" placeholder="Např. Miluju tě ❤️ nebo Už jedu domů! 🚗">
+                <label for="in-text" data-i18n="lblTxt">Text zprávy (česká diakritika + smajlíky z Androidu)</label>
+                <input id="in-text" data-i18n-ph="phMsg" placeholder="Např. Miluju tě ❤️ nebo Už jedu domů! 🚗">
             </div>
             <div class="row" id="emoji-bar" style="gap:6px;margin-top:8px"></div>
             <div class="row" style="margin-top:10px">
-                <button class="btn btn-primary" type="button" onclick="sendNotify()">🔔 Zobrazit notifikaci hned</button>
-                <button class="btn" type="button" onclick="sendMessage()">📌 Uložit na Nástěnku</button>
+                <button class="btn btn-primary" type="button" onclick="sendNotify()" data-i18n="btnNotif">🔔 Zobrazit notifikaci hned</button>
+                <button class="btn" type="button" onclick="sendMessage()" data-i18n="btnBoard">📌 Uložit na Nástěnku</button>
             </div>
             <div class="field" style="margin-top:10px">
-                <label>Rychlé vzkazy (1 klik rovnou na displej):</label>
+                <label data-i18n="lblQuick">Rychlé vzkazy (1 klik rovnou na displej):</label>
                 <div class="row" style="gap:6px">
-                    <button class="btn" type="button" onclick="quickMsg('VZKAZ','Miluju tě ❤️','#ff4d8d')">❤️ Miluju tě</button>
-                    <button class="btn" type="button" onclick="quickMsg('CESTA','Jedu domů! 🚗','#38bdf8')">🚗 Jedu domů</button>
-                    <button class="btn" type="button" onclick="quickMsg('PAUZA','Dáme kafe? ☕','#f59e0b')">☕ Kafe?</button>
-                    <button class="btn" type="button" onclick="quickMsg('KUCHYNĚ','Jídlo hotové! 🍕','#22c55e')">🍕 Jídlo!</button>
-                    <button class="btn" type="button" onclick="quickMsg('PEJSEK','Vyvenčit psa! 🐶','#a855f7')">🐶 Venčit</button>
-                    <button class="btn" type="button" onclick="quickMsg('NOC','Dobrou noc 💤🌙','#6366f1')">💤 Dobrou noc</button>
+                    <button class="btn" type="button" onclick="quickMsg(L('qT1','VZKAZ'),L('qM1','Miluju tě ❤️'),'#ff4d8d')" data-i18n="qB1">❤️ Miluju tě</button>
+                    <button class="btn" type="button" onclick="quickMsg(L('qT2','CESTA'),L('qM2','Jedu domů! 🚗'),'#38bdf8')" data-i18n="qB2">🚗 Jedu domů</button>
+                    <button class="btn" type="button" onclick="quickMsg(L('qT3','PAUZA'),L('qM3','Dáme kafe? ☕'),'#f59e0b')" data-i18n="qB3">☕ Kafe?</button>
+                    <button class="btn" type="button" onclick="quickMsg(L('qT4','KUCHYNĚ'),L('qM4','Jídlo hotové! 🍕'),'#22c55e')" data-i18n="qB4">🍕 Jídlo!</button>
+                    <button class="btn" type="button" onclick="quickMsg(L('qT5','PEJSEK'),L('qM5','Vyvenčit psa! 🐶'),'#a855f7')" data-i18n="qB5">🐶 Venčit</button>
+                    <button class="btn" type="button" onclick="quickMsg(L('qT6','NOC'),L('qM6','Dobrou noc 💤🌙'),'#6366f1')" data-i18n="qB6">💤 Dobrou noc</button>
                 </div>
             </div>
         </div>
 
         <!-- NIGHT MODE -->
         <div class="panel">
-            <h2>Noční režim</h2>
+            <h2 data-i18n="hNight">Noční režim</h2>
             <div class="row">
-                <label class="chk-label"><input type="checkbox" id="c-night-en"> Aktivní noční režim</label>
-                <div class="field" style="max-width:130px"><label for="c-night-start">Od (Po–Čt, Ne)</label><input id="c-night-start" type="time" value="23:00"></div>
-                <div class="field" style="max-width:130px"><label for="c-night-end">Do (Po–Pá)</label><input id="c-night-end" type="time" value="06:30"></div>
-                <div class="field" style="min-width:180px">
-                    <label for="c-night-style">Styl v noci</label>
+                <label class="chk-label"><input type="checkbox" id="c-night-en"> <span data-i18n="chkNight">Aktivní noční režim</span></label>
+                <div class="field" style="max-width:130px"><label for="c-night-start" data-i18n="lblNFrom">Od (Po–Čt, Ne)</label><input id="c-night-start" type="time" value="23:00"></div>
+                <div class="field" style="max-width:130px"><label for="c-night-end" data-i18n="lblNTo">Do (Po–Pá)</label><input id="c-night-end" type="time" value="06:30"></div>
+                <div class="field" style="min-width:190px">
+                    <label for="c-night-style" data-i18n="lblNStyle">Styl v noci</label>
                     <select id="c-night-style">
-                        <option value="1">Červené noční hodiny</option>
-                        <option value="2">Retro Nixie hodiny</option>
-                        <option value="3">Polární záře + hodiny</option>
-                        <option value="0">Úplně zhasnout</option>
+                        <option value="1" data-i18n="ns1">Červené noční hodiny</option>
+                        <option value="2" data-i18n="ns2">Maják (reaguje na světlo)</option>
+                        <option value="3" data-i18n="ns3">Polární záře + hodiny</option>
+                        <option value="0" data-i18n="ns0">Úplně zhasnout</option>
                     </select>
                 </div>
-                <div class="field" style="max-width:105px"><label for="c-night-brt">Noční jas</label><input id="c-night-brt" type="number" min="5" max="60" value="12"></div>
+                <div class="field" style="max-width:105px"><label for="c-night-brt" data-i18n="lblNBrt">Noční jas</label><input id="c-night-brt" type="number" min="5" max="60" value="12"></div>
             </div>
             <div class="row" style="margin-top:4px">
-                <label class="chk-label"><input type="checkbox" id="c-night-wknd" onchange="toggleWkndNightUI()"> Jiný čas o víkendu (Pá/So noc → So/Ne ráno)</label>
+                <label class="chk-label"><input type="checkbox" id="c-night-wknd" onchange="toggleWkndNightUI()"> <span data-i18n="chkWknd">Jiný čas o víkendu (Pá/So noc → So/Ne ráno)</span></label>
                 <div id="wknd-night-times" style="display:none;gap:10px;align-items:center;flex-wrap:wrap">
-                    <div class="field" style="max-width:130px"><label for="c-night-wstart">Víkend od</label><input id="c-night-wstart" type="time" value="00:00"></div>
-                    <div class="field" style="max-width:130px"><label for="c-night-wend">Víkend do</label><input id="c-night-wend" type="time" value="08:30"></div>
+                    <div class="field" style="max-width:130px"><label for="c-night-wstart" data-i18n="lblWFrom">Víkend od</label><input id="c-night-wstart" type="time" value="00:00"></div>
+                    <div class="field" style="max-width:130px"><label for="c-night-wend" data-i18n="lblWTo">Víkend do</label><input id="c-night-wend" type="time" value="08:30"></div>
                 </div>
             </div>
             <div class="row" style="margin-top:8px">
-                <button class="btn btn-cyan" type="button" onclick="saveNightMode()">Uložit noční režim</button>
+                <button class="btn btn-cyan" type="button" onclick="saveNightMode()" data-i18n="btnSaveNight">Uložit noční režim</button>
             </div>
         </div>
 
         <!-- ADVANCED ESP32 SETTINGS -->
         <details>
-            <summary>Pokročilé nastavení ESP32 (Počasí, Senzor, Pobar API, MQTT)</summary>
+            <summary data-i18n="sumAdv">Pokročilé nastavení ESP32 (Počasí, Senzor, Pobar API, MQTT)</summary>
             <div class="row">
-                <div class="field"><label for="c-city">Město (Open-Meteo)</label><input id="c-city" placeholder="Slatina"></div>
-                <div class="field"><label for="c-lat">Zem. šířka (Lat)</label><input id="c-lat" type="number" step="0.0001"></div>
-                <div class="field"><label for="c-lon">Zem. délka (Lon)</label><input id="c-lon" type="number" step="0.0001"></div>
+                <div class="field"><label for="c-city" data-i18n="lblCity">Město (Open-Meteo)</label><input id="c-city" placeholder="Slatina"></div>
+                <div class="field"><label for="c-lat" data-i18n="lblLat">Zem. šířka (Lat)</label><input id="c-lat" type="number" step="0.0001"></div>
+                <div class="field"><label for="c-lon" data-i18n="lblLon">Zem. délka (Lon)</label><input id="c-lon" type="number" step="0.0001"></div>
             </div>
             <hr class="sep">
             <div class="row">
-                <div class="field"><label for="c-minb">Min jas</label><input id="c-minb" type="number" min="5" max="255"></div>
-                <div class="field"><label for="c-maxb">Max jas</label><input id="c-maxb" type="number" min="10" max="255"></div>
+                <div class="field"><label for="c-minb" data-i18n="lblMinB">Min jas</label><input id="c-minb" type="number" min="5" max="255"></div>
+                <div class="field"><label for="c-maxb" data-i18n="lblMaxB">Max jas</label><input id="c-maxb" type="number" min="10" max="255"></div>
                 <div class="field"><label for="c-adcmin">ADC Min</label><input id="c-adcmin" type="number" min="0" max="4095"></div>
                 <div class="field"><label for="c-adcmax">ADC Max</label><input id="c-adcmax" type="number" min="0" max="4095"></div>
             </div>
             <div class="row" style="margin-top:10px">
-                <label class="chk-label"><input type="checkbox" id="c-invs"> Invertovat světelný senzor</label>
-                <label class="chk-label"><input type="checkbox" id="c-flip"> Otočit displej o 180°</label>
+                <label class="chk-label"><input type="checkbox" id="c-invs"> <span data-i18n="chkInv">Invertovat světelný senzor</span></label>
+                <label class="chk-label"><input type="checkbox" id="c-flip"> <span data-i18n="chkFlip">Otočit displej o 180°</span></label>
             </div>
             <hr class="sep">
             <div class="row">
                 <div class="field" style="flex:2"><label for="c-relurl">Pobar API URL (Vztah + Po-Barky)</label><input id="c-relurl" placeholder="https://pobar.cz/api/relationship.php"></div>
-                <div class="field"><label for="c-reltok">Pobar API Token</label><input id="c-reltok" type="password" placeholder="(beze změny)"></div>
+                <div class="field"><label for="c-reltok">Pobar API Token</label><input id="c-reltok" type="password" data-i18n-ph="phUnch" placeholder="(beze změny)"></div>
             </div>
             <hr class="sep">
             <div class="row">
-                <div class="field"><label for="c-mhost">MQTT Broker IP (prázdné = vyp)</label><input id="c-mhost" placeholder="192.168.1.10"></div>
+                <div class="field"><label for="c-mhost" data-i18n="lblMHost">MQTT Broker IP (prázdné = vyp)</label><input id="c-mhost" placeholder="192.168.1.10"></div>
                 <div class="field" style="max-width:105px"><label for="c-mport">Port</label><input id="c-mport" type="number" value="1883"></div>
                 <div class="field"><label for="c-mpref">Topic prefix</label><input id="c-mpref" value="matrixhub"></div>
             </div>
             <div class="row" style="margin-top:10px">
-                <div class="field"><label for="c-muser">MQTT Uživatel</label><input id="c-muser"></div>
-                <div class="field"><label for="c-mpass">MQTT Heslo</label><input id="c-mpass" type="password" placeholder="(beze změny)"></div>
+                <div class="field"><label for="c-muser" data-i18n="lblMUser">MQTT Uživatel</label><input id="c-muser"></div>
+                <div class="field"><label for="c-mpass" data-i18n="lblMPass">MQTT Heslo</label><input id="c-mpass" type="password" data-i18n-ph="phUnch" placeholder="(beze změny)"></div>
                 <label class="chk-label" style="margin-top:14px"><input type="checkbox" id="c-hadisc"> HA Auto-Discovery</label>
             </div>
             <div class="row" style="margin-top:14px">
-                <button class="btn btn-primary" type="button" onclick="saveAdvancedConfig(false)">Uložit nastavení</button>
-                <button class="btn btn-danger" type="button" onclick="saveAdvancedConfig(true)">Uložit &amp; Restartovat ESP</button>
-                <button class="btn btn-danger" type="button" onclick="if(confirm('Opravdu restartovat ESP32?')) sendCmd('reboot', {}, 'Odeslán příkaz k restartu ESP32')">🔄 Restartovat ESP32</button>
+                <button class="btn btn-primary" type="button" onclick="saveAdvancedConfig(false)" data-i18n="btnSave">Uložit nastavení</button>
+                <button class="btn btn-danger" type="button" onclick="saveAdvancedConfig(true)" data-i18n="btnSaveReb">Uložit &amp; Restartovat ESP</button>
+                <button class="btn btn-danger" type="button" onclick="if(confirm(L('cfmReb','Opravdu restartovat ESP32?'))) sendCmd('reboot', {}, L('tRebCmd','Odeslán příkaz k restartu ESP32'))" data-i18n="btnReb">🔄 Restartovat ESP32</button>
             </div>
         </details>
 
@@ -850,7 +856,7 @@ hr.sep {
                 <div class="fw-grid">
                     <div class="fw-box">
                         <div class="k">
-                            <span>Nainstalováno v displeji</span>
+                            <span data-i18n="fwInst">Nainstalováno v displeji</span>
                             <span class="fw-chip" id="fw-chip">ESP32</span>
                         </div>
                         <div class="fw-ver" id="fw-cur">—</div>
@@ -858,8 +864,8 @@ hr.sep {
                     </div>
                     <div class="fw-box" id="fw-latest-box">
                         <div class="k">
-                            <span>Nejnovější na kiggs.cz</span>
-                            <button type="button" onclick="loadFwManifest(true)"
+                            <span data-i18n="fwLat">Nejnovější na kiggs.cz</span>
+                            <button type="button" onclick="loadFwManifest(true)" data-i18n="btnVerify"
                                     style="background:none;border:0;color:var(--cyan);cursor:pointer;font:inherit;font-size:.74rem;font-weight:600;padding:0">↻ Ověřit</button>
                         </div>
                         <div class="fw-ver">
@@ -875,38 +881,38 @@ hr.sep {
                 <div class="fw-auto-bar">
                     <label class="chk-label">
                         <input type="checkbox" id="c-auto-upd" onchange="saveAutoUpdate()">
-                        Automatické aktualizace (1× za 12 h)
+                        <span data-i18n="chkAUpd">Automatické aktualizace (1× za 12 h)</span>
                     </label>
-                    <span style="font-size:.76rem;color:var(--muted)">Kontroluje manifest.json na pozadí</span>
+                    <span style="font-size:.76rem;color:var(--muted)" data-i18n="fwBgHint">Kontroluje manifest.json na pozadí</span>
                 </div>
 
                 <div class="row">
                     <button id="btn-ota-main" class="btn btn-primary" type="button" onclick="triggerCloudOta(false)">🚀 Aktualizovat tento displej</button>
-                    <button class="btn" type="button" onclick="triggerCloudOta(true)">↻ Přeinstalovat FW</button>
-                    <button class="btn btn-cyan" type="button" onclick="triggerFleetOta()">🌐 Aktualizovat VŠECHNY</button>
+                    <button class="btn" type="button" onclick="triggerCloudOta(true)" data-i18n="btnReinst">↻ Přeinstalovat FW</button>
+                    <button class="btn btn-cyan" type="button" onclick="triggerFleetOta()" data-i18n="btnUpdAll">🌐 Aktualizovat VŠECHNY</button>
                 </div>
 
                 <div id="fw-fleet-wrap" class="fw-table-wrap hidden">
                     <table class="fw-table">
                         <thead>
                             <tr>
-                                <th>Displej</th>
-                                <th>Stav</th>
-                                <th>Město</th>
-                                <th>Verze / IP</th>
+                                <th data-i18n="thDisp">Displej</th>
+                                <th data-i18n="thStat">Stav</th>
+                                <th data-i18n="thCity">Město</th>
+                                <th data-i18n="thVer">Verze / IP</th>
                             </tr>
                         </thead>
                         <tbody id="fw-fleet-body"></tbody>
                     </table>
                 </div>
 
-                <button class="fw-adv-toggle" type="button" onclick="document.getElementById('fw-adv-url').classList.toggle('hidden')">
+                <button class="fw-adv-toggle" type="button" onclick="document.getElementById('fw-adv-url').classList.toggle('hidden')" data-i18n="fwAdvBtn">
                     ⚙ Pokročilé: nahrát z vlastní URL (.bin)
                 </button>
                 <div id="fw-adv-url" class="row hidden">
                     <div class="field">
-                        <label for="in-ota-url">Přímá HTTPS URL .bin (prázdné = automaticky podle manifest.json a čipu)</label>
-                        <input id="in-ota-url" placeholder="https://kiggs.cz/displej/fw/matrix-esp32-2.11.bin">
+                        <label for="in-ota-url" data-i18n="lblOtaUrl">Přímá HTTPS URL .bin (prázdné = automaticky podle manifest.json a čipu)</label>
+                        <input id="in-ota-url" placeholder="https://kiggs.cz/displej/fw/matrix-esp32-2.13.bin">
                     </div>
                 </div>
             </div>
@@ -914,22 +920,20 @@ hr.sep {
 
         <!-- PAIRING & COMMAND LOG -->
         <details id="pairing-details">
-            <summary>Párování s ESP32 (Cloud Token) &amp; Historie příkazů</summary>
-            <p class="sub" style="margin-bottom:10px">
-                Jednorázové propojení: zkopíruj tento tajný <strong>Cloud Token</strong> a vlož ho na domácí síti v
-                <a href="http://matrixhub.local/" target="_blank" rel="noopener" style="color:var(--accent)">http://matrixhub.local/</a>
-                → <strong>Nastavení → Cloud Token</strong>. Pak už bude displej posílat stav i přijímat příkazy odkudkoli.
+            <summary data-i18n="sumPair">Párování s ESP32 (Cloud Token) &amp; Historie příkazů</summary>
+            <p class="sub" style="margin-bottom:10px" data-i18n="pairDesc">
+                Jednorázové propojení: zkopíruj tento tajný Cloud Token a vlož ho na domácí síti v http://matrixhub.local/ → Nastavení → Cloud Token. Pak už bude displej posílat stav i přijímat příkazy odkudkoli.
             </p>
             <div id="token-box" class="token-box">••••••••••••••••••••••••••••••••••••••••••••••••</div>
             <div class="row" style="margin-top:10px">
-                <button class="btn" type="button" onclick="revealToken()">👁️ Zobrazit / Načíst token</button>
-                <button class="btn btn-primary" type="button" onclick="copyToken()">📋 Kopírovat token</button>
-                <button class="btn btn-danger" type="button" onclick="rotateToken()">🔑 Vygenerovat nový token</button>
+                <button class="btn" type="button" onclick="revealToken()" data-i18n="btnRevTok">👁️ Zobrazit / Načíst token</button>
+                <button class="btn btn-primary" type="button" onclick="copyToken()" data-i18n="btnCopyTok">📋 Kopírovat token</button>
+                <button class="btn btn-danger" type="button" onclick="rotateToken()" data-i18n="btnRotTok">🔑 Vygenerovat nový token</button>
             </div>
             <hr class="sep">
-            <h2 style="margin-bottom:8px">Poslední vzdálené příkazy</h2>
+            <h2 style="margin-bottom:8px" data-i18n="hCmds">Poslední vzdálené příkazy</h2>
             <div id="cmd-list" class="cmd-list">
-                <div class="sub">Zatím žádné příkazy.</div>
+                <div class="sub" data-i18n="noCmds">Zatím žádné příkazy.</div>
             </div>
         </details>
     </div>
@@ -946,6 +950,73 @@ let deviceList = [];
 const sb = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY)
     ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
     : null;
+
+let curLang = localStorage.getItem("matrix_lang") || "cs";
+const EN = {
+    pend: "Pending:", velin: "🐾 Hub", refresh: "↻ Refresh", logout: "Log out",
+    disp: "Display", rename: "✏️ Rename", addDev: "+ New display",
+    stW: "Weather", stB: "Brightness / Sensor", stS: "IP / Free RAM",
+    hApps: "Screens & Rotation", waitSync: "Waiting for first display sync…",
+    chkCaro: "Auto rotation (Smart Autopilot)", defSec: "Base dwell", lblTrans: "Transition",
+    trFade: "Crossfade", trSlide: "Slide", trNone: "None",
+    clkOpts: "Clock & Weather:", chkDate: "Show date", chkTemp: "Show temperature",
+    btnPobar: "↻ Refresh Relationship & Po-Barky", btnTestDep: "🚌 Test departures",
+    hPwr: "Power & Brightness", chkAutoBrt: "Auto brightness (GPIO 34)", manBrt: "Manual brightness",
+    btnCalL: "☀️ Calibrate: LIGHT", btnCalD: "🌙 Calibrate: DARK",
+    hMsg: "Notice Board / Priority Notification", lblTit: "Title", lblCol: "Color", lblDur: "Duration (s)",
+    lblTxt: "Message text (UTF-8 + Android emojis)", phMsg: "e.g. Love you ❤️ or Heading home! 🚗",
+    btnNotif: "🔔 Show notification now", btnBoard: "📌 Pin to Notice Board",
+    lblQuick: "Quick messages (1 click to display):",
+    qB1: "❤️ Love you", qB2: "🚗 Heading home", qB3: "☕ Coffee?", qB4: "🍕 Food ready!", qB5: "🐶 Walk dog", qB6: "💤 Good night",
+    qT1: "MESSAGE", qM1: "Love you ❤️", qT2: "ON THE WAY", qM2: "Heading home! 🚗", qT3: "BREAK", qM3: "Coffee? ☕",
+    qT4: "KITCHEN", qM4: "Food is ready! 🍕", qT5: "DOG", qM5: "Walk the dog! 🐶", qT6: "NIGHT", qM6: "Good night 💤🌙",
+    hNight: "Night Mode", chkNight: "Night mode enabled", lblNFrom: "From (Mon–Thu, Sun)", lblNTo: "To (Mon–Fri)",
+    lblNStyle: "Night style", ns1: "Dim red night clock", ns2: "Lighthouse (light-reactive)", ns3: "Northern Lights + clock", ns0: "Completely off",
+    lblNBrt: "Night bright", chkWknd: "Different weekend hours (Fri/Sat night → Sat/Sun morning)", lblWFrom: "Weekend from", lblWTo: "Weekend to",
+    btnSaveNight: "Save night mode", sumAdv: "Advanced ESP32 Settings (Weather, Sensor, Pobar API, MQTT)",
+    lblCity: "City (Open-Meteo)", lblLat: "Latitude", lblLon: "Longitude", lblMinB: "Min bright", lblMaxB: "Max bright",
+    chkInv: "Invert light sensor", chkFlip: "Rotate display 180°", phUnch: "(unchanged)",
+    lblMHost: "MQTT Broker IP (empty = off)", lblMUser: "MQTT User", lblMPass: "MQTT Password",
+    btnSave: "Save settings", btnSaveReb: "Save & Reboot ESP", btnReb: "🔄 Reboot ESP32",
+    cfmReb: "Really reboot ESP32?", tRebCmd: "Reboot command sent to ESP32",
+    fwInst: "Installed on display", fwLat: "Latest on kiggs.cz", btnVerify: "↻ Check",
+    chkAUpd: "Automatic updates (every 12 h)", fwBgHint: "Checks manifest.json in background",
+    btnReinst: "↻ Reinstall FW", btnUpdAll: "🌐 Update ALL",
+    thDisp: "Display", thStat: "Status", thCity: "City", thVer: "Version / IP",
+    fwAdvBtn: "⚙ Advanced: flash custom .bin URL", lblOtaUrl: "Direct HTTPS .bin URL (empty = auto from manifest.json)",
+    sumPair: "ESP32 Pairing (Cloud Token) & Command History",
+    pairDesc: "One-time setup: copy this secret Cloud Token and paste it on your LAN at http://matrixhub.local/ → Settings → Cloud Token.",
+    btnRevTok: "👁️ Reveal / Load token", btnCopyTok: "📋 Copy token", btnRotTok: "🔑 Generate new token",
+    hCmds: "Recent remote commands", noCmds: "No commands yet.",
+    rotate: "Rotate", pwrOn: "Display: ON", pwrOff: "Display: OFF",
+    tPobar: "Requested Relationship & Po-Barky refresh", tCaro: "Display & rotation settings saved",
+    tNight: "Night mode saved", tLang: "Language switched to English (display will sync in ~5 s)"
+};
+function L(k, cs) { return curLang === "en" ? (EN[k] || cs) : cs; }
+function applyLang(lg) {
+    curLang = (lg === "en") ? "en" : "cs";
+    localStorage.setItem("matrix_lang", curLang);
+    document.documentElement.lang = curLang;
+    const bl = document.getElementById("btn-lang");
+    if (bl) bl.textContent = curLang === "en" ? "🌐 CZ" : "🌐 EN";
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.dataset.i18n;
+        if (!el.dataset.cs) el.dataset.cs = el.textContent;
+        el.textContent = curLang === "en" ? (EN[k] || el.dataset.cs) : el.dataset.cs;
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const k = el.dataset.i18nPh;
+        if (!el.dataset.csPh) el.dataset.csPh = el.placeholder;
+        el.placeholder = curLang === "en" ? (EN[k] || el.dataset.csPh) : el.dataset.csPh;
+    });
+}
+function toggleLang() {
+    const next = curLang === "en" ? "cs" : "en";
+    applyLang(next);
+    sendCmd("config", { lang: next }, next === "en" ? EN.tLang : "Jazyk přepnut do češtiny (displej se přepne do ~5 s)");
+    renderUI(false);
+}
+applyLang(curLang);
 
 let remoteData = null;
 let state = {};
@@ -1099,7 +1170,7 @@ function renderUI(fillForms) {
                 chk.checked = selList.includes(a.id);
                 chk.onchange = () => toggleCarouselApp(a.id, chk.checked);
                 lbl.appendChild(chk);
-                lbl.appendChild(document.createTextNode("Střídat"));
+                lbl.appendChild(document.createTextNode(L("rotate", "Střídat")));
 
                 const dwrap = document.createElement("div");
                 dwrap.className = "app-dur";
@@ -1124,13 +1195,16 @@ function renderUI(fillForms) {
     }
 
     // Power / Carousel / Brightness quick states
+    if (fillForms && state.lang && state.lang !== curLang) applyLang(state.lang);
     const bp = document.getElementById("btn-power");
     const isOn = state.powerOn !== false;
-    bp.textContent = isOn ? "Displej: ZAP" : "Displej: VYP";
+    bp.textContent = isOn ? L("pwrOn", "Displej: ZAP") : L("pwrOff", "Displej: VYP");
     bp.className = "btn " + (isOn ? "btn-on" : "btn-danger");
 
     document.getElementById("chk-carousel").checked = !!state.carousel;
     document.getElementById("chk-auto-brt").checked = !!state.autoBrightness;
+    document.getElementById("chk-clk-date").checked = state.clockShowDate !== false;
+    document.getElementById("chk-clk-temp").checked = state.clockShowTemp !== false;
     if (document.activeElement !== document.getElementById("in-caro-sec") && state.carouselSec) {
         document.getElementById("in-caro-sec").value = state.carouselSec;
     }
@@ -1485,7 +1559,9 @@ function saveCarouselQuick() {
     const carousel = document.getElementById("chk-carousel").checked;
     const carouselSec = Math.max(3, Math.min(300, parseInt(document.getElementById("in-caro-sec").value, 10) || 15));
     const transStyle = parseInt(document.getElementById("sel-trans").value, 10);
-    sendCmd("config", { carousel, carouselSec, transStyle }, "Nastavení střídání a přechodu uloženo");
+    const clockShowDate = document.getElementById("chk-clk-date").checked;
+    const clockShowTemp = document.getElementById("chk-clk-temp").checked;
+    sendCmd("config", { carousel, carouselSec, transStyle, clockShowDate, clockShowTemp }, L("tCaro", "Nastavení zobrazení uloženo"));
 }
 
 function sendNotify() {
@@ -1561,7 +1637,7 @@ function saveNightMode() {
         nightWkndEnd: document.getElementById("c-night-wend").value || "08:30",
         nightStyle: parseInt(document.getElementById("c-night-style").value, 10),
         nightBright: parseInt(document.getElementById("c-night-brt").value, 10) || 12
-    }, "Noční režim uložen");
+    }, L("tNight", "Noční režim uložen"));
 }
 
 function saveAdvancedConfig(reboot) {
