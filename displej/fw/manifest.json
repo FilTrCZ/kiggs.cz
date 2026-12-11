@@ -1,6 +1,7 @@
 {
-  "version": "2.8",
-  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.8.bin",
-  "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.8.bin",
-  "notes": "Barevná noční Polární záře (PWM práh pro G/B LED), zobrazení verze FW při startu"
+  "version": "2.9",
+  "size": 1495008,
+  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.9.bin",
+  "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.9.bin",
+  "notes": "Opraveno problikávání nočního režimu (getLocalTimeFast), barevná noční Polární záře, procenta při OTA a verze FW při startu"
 }
