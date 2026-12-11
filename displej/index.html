@@ -452,6 +452,22 @@ hr.sep {
 .cmd-badge.expired { background: var(--danger-soft); color: #fecaca; }
 
 /* Firmware / Cloud OTA card */
+.fw-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.fw-auto-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+}
 .fw-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -823,65 +839,68 @@ hr.sep {
                 <span id="fw-sum-badge" class="fw-sum-badge up hidden">Aktuální</span>
             </summary>
 
-            <div class="fw-grid">
-                <div class="fw-box">
-                    <div class="k">
-                        <span>Nainstalováno v displeji</span>
-                        <span class="fw-chip" id="fw-chip">ESP32</span>
+            <div class="fw-stack">
+                <div class="fw-grid">
+                    <div class="fw-box">
+                        <div class="k">
+                            <span>Nainstalováno v displeji</span>
+                            <span class="fw-chip" id="fw-chip">ESP32</span>
+                        </div>
+                        <div class="fw-ver" id="fw-cur">—</div>
+                        <div class="fw-status" id="fw-ota-stat">Stav OTA: —</div>
                     </div>
-                    <div class="fw-ver" id="fw-cur">—</div>
-                    <div class="fw-status" id="fw-ota-stat">Stav OTA: —</div>
+                    <div class="fw-box" id="fw-latest-box">
+                        <div class="k">
+                            <span>Nejnovější na kiggs.cz</span>
+                            <button type="button" onclick="loadFwManifest(true)"
+                                    style="background:none;border:0;color:var(--cyan);cursor:pointer;font:inherit;font-size:.74rem;font-weight:600;padding:0">↻ Ověřit</button>
+                        </div>
+                        <div class="fw-ver">
+                            <span id="fw-latest">—</span>
+                            <span class="fw-chip" id="fw-size" style="display:none"></span>
+                        </div>
+                        <div class="fw-status" id="fw-compare-stat">Kontroluji manifest…</div>
+                    </div>
                 </div>
-                <div class="fw-box" id="fw-latest-box">
-                    <div class="k">
-                        <span>Nejnovější na kiggs.cz</span>
-                        <button type="button" onclick="loadFwManifest(true)"
-                                style="background:none;border:0;color:var(--cyan);cursor:pointer;font:inherit;font-size:.74rem;font-weight:600;padding:0">↻ Ověřit</button>
-                    </div>
-                    <div class="fw-ver">
-                        <span id="fw-latest">—</span>
-                        <span class="fw-chip" id="fw-size" style="display:none"></span>
-                    </div>
-                    <div class="fw-status" id="fw-compare-stat">Kontroluji manifest…</div>
+
+                <div id="fw-notes" class="fw-notes-box hidden"></div>
+
+                <div class="fw-auto-bar">
+                    <label class="chk-label">
+                        <input type="checkbox" id="c-auto-upd" onchange="saveAutoUpdate()">
+                        Automatické aktualizace (1× za 12 h)
+                    </label>
+                    <span style="font-size:.76rem;color:var(--muted)">Kontroluje manifest.json na pozadí</span>
                 </div>
-            </div>
 
-            <div id="fw-notes" class="fw-notes-box hidden"></div>
+                <div class="row">
+                    <button id="btn-ota-main" class="btn btn-primary" type="button" onclick="triggerCloudOta(false)">🚀 Aktualizovat tento displej</button>
+                    <button class="btn" type="button" onclick="triggerCloudOta(true)">↻ Přeinstalovat FW</button>
+                    <button class="btn btn-cyan" type="button" onclick="triggerFleetOta()">🌐 Aktualizovat VŠECHNY</button>
+                </div>
 
-            <div class="row" style="justify-content:space-between;margin-top:4px">
-                <label class="chk-label">
-                    <input type="checkbox" id="c-auto-upd" onchange="saveAutoUpdate()">
-                    Automatické aktualizace (1× za 12 h)
-                </label>
-            </div>
+                <div id="fw-fleet-wrap" class="fw-table-wrap hidden">
+                    <table class="fw-table">
+                        <thead>
+                            <tr>
+                                <th>Displej</th>
+                                <th>Stav</th>
+                                <th>Město</th>
+                                <th>Verze / IP</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fw-fleet-body"></tbody>
+                    </table>
+                </div>
 
-            <div class="row">
-                <button id="btn-ota-main" class="btn btn-primary" type="button" onclick="triggerCloudOta(false)">🚀 Aktualizovat tento displej</button>
-                <button class="btn" type="button" onclick="triggerCloudOta(true)">↻ Přeinstalovat FW</button>
-                <button class="btn btn-cyan" type="button" onclick="triggerFleetOta()">🌐 Aktualizovat VŠECHNY</button>
-            </div>
-
-            <div id="fw-fleet-wrap" class="fw-table-wrap hidden">
-                <table class="fw-table">
-                    <thead>
-                        <tr>
-                            <th>Displej</th>
-                            <th>Stav</th>
-                            <th>Město</th>
-                            <th>Verze / IP</th>
-                        </tr>
-                    </thead>
-                    <tbody id="fw-fleet-body"></tbody>
-                </table>
-            </div>
-
-            <button class="fw-adv-toggle" type="button" onclick="document.getElementById('fw-adv-url').classList.toggle('hidden')">
-                ⚙ Pokročilé: nahrát z vlastní URL (.bin)
-            </button>
-            <div id="fw-adv-url" class="row hidden">
-                <div class="field">
-                    <label for="in-ota-url">Přímá HTTPS URL .bin (prázdné = automaticky podle manifest.json a čipu)</label>
-                    <input id="in-ota-url" placeholder="https://kiggs.cz/displej/fw/matrix-esp32-2.11.bin">
+                <button class="fw-adv-toggle" type="button" onclick="document.getElementById('fw-adv-url').classList.toggle('hidden')">
+                    ⚙ Pokročilé: nahrát z vlastní URL (.bin)
+                </button>
+                <div id="fw-adv-url" class="row hidden">
+                    <div class="field">
+                        <label for="in-ota-url">Přímá HTTPS URL .bin (prázdné = automaticky podle manifest.json a čipu)</label>
+                        <input id="in-ota-url" placeholder="https://kiggs.cz/displej/fw/matrix-esp32-2.11.bin">
+                    </div>
                 </div>
             </div>
         </details>
