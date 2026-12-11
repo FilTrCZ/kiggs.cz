@@ -1,6 +1,6 @@
 {
-  "version": "2.5",
-  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.5.bin",
+  "version": "2.6",
+  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.6.bin",
   "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.5.bin",
-  "notes": "Grafika 3.0, Noční Polární záře, Captive Portal AP průvodce, Multi-device Cloud & HTTPS OTA"
+  "notes": "Oprava problikávání noční obrazovky"
 }
