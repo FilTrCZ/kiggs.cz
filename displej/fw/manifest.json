@@ -1,7 +1,7 @@
 {
-  "version": "2.11",
-  "size": 1498528,
-  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.11.bin",
-  "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.11.bin",
-  "notes": "Nový moderní vzhled lokálního webového rozhraní v displeji, kompletní česká diakritika a přehlednější OTA karta"
+  "version": "2.12",
+  "size": 1507792,
+  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.12.bin",
+  "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.12.bin",
+  "notes": "Nové scény Matrix déšť, Pac-Man hodiny a Maják (místo lávové lampy a Nixie), chytrý filtr hudby proti HA dashboardu na Nest Hubu, víkendový čas nočního režimu a opravená diakritika v hláškách"
 }

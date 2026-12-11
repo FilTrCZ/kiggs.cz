@@ -772,8 +772,8 @@ hr.sep {
             <h2>Noční režim</h2>
             <div class="row">
                 <label class="chk-label"><input type="checkbox" id="c-night-en"> Aktivní noční režim</label>
-                <div class="field" style="max-width:120px"><label for="c-night-start">Od</label><input id="c-night-start" type="time" value="23:00"></div>
-                <div class="field" style="max-width:120px"><label for="c-night-end">Do</label><input id="c-night-end" type="time" value="06:30"></div>
+                <div class="field" style="max-width:130px"><label for="c-night-start">Od (Po–Čt, Ne)</label><input id="c-night-start" type="time" value="23:00"></div>
+                <div class="field" style="max-width:130px"><label for="c-night-end">Do (Po–Pá)</label><input id="c-night-end" type="time" value="06:30"></div>
                 <div class="field" style="min-width:180px">
                     <label for="c-night-style">Styl v noci</label>
                     <select id="c-night-style">
@@ -785,7 +785,14 @@ hr.sep {
                 </div>
                 <div class="field" style="max-width:105px"><label for="c-night-brt">Noční jas</label><input id="c-night-brt" type="number" min="5" max="60" value="12"></div>
             </div>
-            <div class="row">
+            <div class="row" style="margin-top:4px">
+                <label class="chk-label"><input type="checkbox" id="c-night-wknd" onchange="toggleWkndNightUI()"> Jiný čas o víkendu (Pá/So noc → So/Ne ráno)</label>
+                <div id="wknd-night-times" style="display:none;gap:10px;align-items:center;flex-wrap:wrap">
+                    <div class="field" style="max-width:130px"><label for="c-night-wstart">Víkend od</label><input id="c-night-wstart" type="time" value="00:00"></div>
+                    <div class="field" style="max-width:130px"><label for="c-night-wend">Víkend do</label><input id="c-night-wend" type="time" value="08:30"></div>
+                </div>
+            </div>
+            <div class="row" style="margin-top:8px">
                 <button class="btn btn-cyan" type="button" onclick="saveNightMode()">Uložit noční režim</button>
             </div>
         </div>
@@ -1141,6 +1148,10 @@ function renderUI(fillForms) {
         document.getElementById("c-night-en").checked = !!state.nightEnabled;
         document.getElementById("c-night-start").value = state.nightStart || "23:00";
         document.getElementById("c-night-end").value = state.nightEnd || "06:30";
+        document.getElementById("c-night-wknd").checked = !!state.nightWkndDiff;
+        document.getElementById("c-night-wstart").value = state.nightWkndStart || "00:00";
+        document.getElementById("c-night-wend").value = state.nightWkndEnd || "08:30";
+        toggleWkndNightUI();
         document.getElementById("c-night-style").value = String(state.nightStyle ?? 1);
         document.getElementById("c-night-brt").value = state.nightBright ?? 12;
 
@@ -1535,11 +1546,19 @@ function sendDemoDepartures() {
     }, "Testovací odjezdy odeslány");
 }
 
+function toggleWkndNightUI() {
+    const el = document.getElementById("wknd-night-times");
+    if (el) el.style.display = document.getElementById("c-night-wknd").checked ? "flex" : "none";
+}
+
 function saveNightMode() {
     sendCmd("config", {
         nightEnabled: document.getElementById("c-night-en").checked,
         nightStart: document.getElementById("c-night-start").value || "23:00",
         nightEnd: document.getElementById("c-night-end").value || "06:30",
+        nightWkndDiff: document.getElementById("c-night-wknd").checked,
+        nightWkndStart: document.getElementById("c-night-wstart").value || "00:00",
+        nightWkndEnd: document.getElementById("c-night-wend").value || "08:30",
         nightStyle: parseInt(document.getElementById("c-night-style").value, 10),
         nightBright: parseInt(document.getElementById("c-night-brt").value, 10) || 12
     }, "Noční režim uložen");
