@@ -451,6 +451,127 @@ hr.sep {
 .cmd-badge.pending { background: var(--warn-soft); color: #fde68a; }
 .cmd-badge.expired { background: var(--danger-soft); color: #fecaca; }
 
+/* Firmware / Cloud OTA card */
+.fw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+}
+.fw-box {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.fw-box.has-update {
+    border-color: var(--border-accent);
+    box-shadow: 0 0 0 1px rgba(242, 211, 43, 0.16) inset;
+}
+.fw-box .k {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.fw-ver {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.fw-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+    text-transform: uppercase;
+}
+.fw-status {
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+.fw-status.ok { color: var(--green); }
+.fw-status.err { color: var(--danger); }
+.fw-notes-box {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 12px;
+    padding: 10px 13px;
+    font-size: 0.84rem;
+    color: #e0f2fe;
+    line-height: 1.45;
+}
+.fw-notes-box strong { color: var(--cyan); }
+.fw-sum-badge {
+    margin-left: auto;
+    margin-right: 10px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.fw-sum-badge.up { background: var(--green-soft); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.35); }
+.fw-sum-badge.avail { background: var(--warn-soft); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+.fw-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card-inner);
+}
+.fw-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+.fw-table th {
+    text-align: left;
+    padding: 8px 11px;
+    font-size: 0.69rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+}
+.fw-table td {
+    padding: 8px 11px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.fw-table tr:last-child td { border-bottom: 0; }
+.fw-table tr.is-cur td { background: rgba(56, 189, 248, 0.07); }
+.fw-table tr { cursor: pointer; }
+.fw-table tr:hover td { background: rgba(255, 255, 255, 0.04); }
+.fw-adv-toggle {
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    padding: 2px 0;
+    text-decoration: underline;
+    align-self: flex-start;
+}
+.fw-adv-toggle:hover { color: var(--text); }
+
 .toast {
     position: fixed;
     bottom: max(18px, env(safe-area-inset-bottom));
@@ -696,28 +817,71 @@ hr.sep {
         </details>
 
         <!-- FIRMWARE & REMOTE CLOUD OTA -->
-        <details>
-            <summary>Firmware &amp; Vzdálená aktualizace (Cloud OTA)</summary>
-            <p class="sub" id="fw-info" style="margin-bottom:10px">
-                Aktuální verze displeje: <strong id="fw-cur">—</strong> &middot;
-                Nejnovější na kiggs.cz: <strong id="fw-latest">—</strong>
-            </p>
-            <p class="sub" id="fw-notes" style="margin-bottom:10px;color:var(--cyan)"></p>
-            <div class="row" style="margin-bottom:10px">
+        <details id="fw-details" open>
+            <summary>
+                <span>Firmware &amp; Cloud OTA</span>
+                <span id="fw-sum-badge" class="fw-sum-badge up hidden">Aktuální</span>
+            </summary>
+
+            <div class="fw-grid">
+                <div class="fw-box">
+                    <div class="k">
+                        <span>Nainstalováno v displeji</span>
+                        <span class="fw-chip" id="fw-chip">ESP32</span>
+                    </div>
+                    <div class="fw-ver" id="fw-cur">—</div>
+                    <div class="fw-status" id="fw-ota-stat">Stav OTA: —</div>
+                </div>
+                <div class="fw-box" id="fw-latest-box">
+                    <div class="k">
+                        <span>Nejnovější na kiggs.cz</span>
+                        <button type="button" onclick="loadFwManifest(true)"
+                                style="background:none;border:0;color:var(--cyan);cursor:pointer;font:inherit;font-size:.74rem;font-weight:600;padding:0">↻ Ověřit</button>
+                    </div>
+                    <div class="fw-ver">
+                        <span id="fw-latest">—</span>
+                        <span class="fw-chip" id="fw-size" style="display:none"></span>
+                    </div>
+                    <div class="fw-status" id="fw-compare-stat">Kontroluji manifest…</div>
+                </div>
+            </div>
+
+            <div id="fw-notes" class="fw-notes-box hidden"></div>
+
+            <div class="row" style="justify-content:space-between;margin-top:4px">
                 <label class="chk-label">
                     <input type="checkbox" id="c-auto-upd" onchange="saveAutoUpdate()">
-                    Automatické aktualizace na tomto displeji (1× za 12 h)
+                    Automatické aktualizace (1× za 12 h)
                 </label>
             </div>
+
             <div class="row">
-                <button class="btn btn-primary" type="button" onclick="triggerCloudOta(false, false)">🚀 Aktualizovat tento displej</button>
-                <button class="btn" type="button" onclick="triggerCloudOta(true, false)">↻ Vynutit přehrání FW</button>
-                <button class="btn btn-cyan" type="button" onclick="triggerFleetOta()">🌐 Aktualizovat VŠECHNY displeje</button>
+                <button id="btn-ota-main" class="btn btn-primary" type="button" onclick="triggerCloudOta(false)">🚀 Aktualizovat tento displej</button>
+                <button class="btn" type="button" onclick="triggerCloudOta(true)">↻ Přeinstalovat FW</button>
+                <button class="btn btn-cyan" type="button" onclick="triggerFleetOta()">🌐 Aktualizovat VŠECHNY</button>
             </div>
-            <div class="row" style="margin-top:10px">
+
+            <div id="fw-fleet-wrap" class="fw-table-wrap hidden">
+                <table class="fw-table">
+                    <thead>
+                        <tr>
+                            <th>Displej</th>
+                            <th>Stav</th>
+                            <th>Město</th>
+                            <th>Verze / IP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fw-fleet-body"></tbody>
+                </table>
+            </div>
+
+            <button class="fw-adv-toggle" type="button" onclick="document.getElementById('fw-adv-url').classList.toggle('hidden')">
+                ⚙ Pokročilé: nahrát z vlastní URL (.bin)
+            </button>
+            <div id="fw-adv-url" class="row hidden">
                 <div class="field">
-                    <label for="in-ota-url">Volitelná přímá URL .bin (prázdné = automaticky podle manifest.json a čipu)</label>
-                    <input id="in-ota-url" placeholder="https://kiggs.cz/displej/fw/matrix-esp32-2.5.bin">
+                    <label for="in-ota-url">Přímá HTTPS URL .bin (prázdné = automaticky podle manifest.json a čipu)</label>
+                    <input id="in-ota-url" placeholder="https://kiggs.cz/displej/fw/matrix-esp32-2.11.bin">
                 </div>
             </div>
         </details>
@@ -856,10 +1020,20 @@ function renderUI(fillForms) {
         : "—";
     const fwCurEl = document.getElementById("fw-cur");
     if (fwCurEl) {
-        fwCurEl.textContent = hasState && state.fwVersion
-            ? `v${state.fwVersion} (${state.chip || "esp32"})${state.otaStatus ? " · " + state.otaStatus : ""}`
-            : "—";
+        fwCurEl.textContent = hasState && state.fwVersion ? `v${state.fwVersion}` : "—";
     }
+    const fwChipEl = document.getElementById("fw-chip");
+    if (fwChipEl && hasState) {
+        fwChipEl.textContent = (state.chip || "esp32").toUpperCase();
+    }
+    const fwStatEl = document.getElementById("fw-ota-stat");
+    if (fwStatEl) {
+        const stTxt = state.otaStatus || "Připraven";
+        const isErr = /err|fail|chyb|bad|oom|timeout/i.test(stTxt);
+        fwStatEl.textContent = "Stav OTA: " + stTxt;
+        fwStatEl.className = "fw-status " + (isErr ? "err" : "ok");
+    }
+    updateFwComparison();
     const autoUpdEl = document.getElementById("c-auto-upd");
     if (autoUpdEl && fillForms && hasState) {
         autoUpdEl.checked = state.autoUpdate !== false;
@@ -1019,9 +1193,36 @@ async function loadDeviceList() {
             localStorage.setItem("matrix_device_id", activeDeviceId);
         }
         sel.value = activeDeviceId;
+        renderFleetTable(deviceList, srvNow);
     } catch (_) {
         // Fallback when older SQL without admin_matrix_list is deployed
     }
+}
+
+function renderFleetTable(list, srvNow) {
+    const wrap = document.getElementById("fw-fleet-wrap");
+    const tbody = document.getElementById("fw-fleet-body");
+    if (!wrap || !tbody || !list || list.length === 0) return;
+    wrap.classList.remove("hidden");
+    tbody.innerHTML = "";
+    list.forEach((d) => {
+        const tr = document.createElement("tr");
+        if (d.device_id === activeDeviceId) tr.className = "is-cur";
+        tr.onclick = () => { if (d.device_id !== activeDeviceId) switchDevice(d.device_id); };
+        const ageSec = d.last_seen_at ? (srvNow - new Date(d.last_seen_at)) / 1000 : 999999;
+        const statusHtml = ageSec <= 90
+            ? `<span style="color:var(--green)">● Online</span>`
+            : (d.last_seen_at ? `<span style="color:var(--danger)">● Offline</span>` : `<span style="color:var(--muted)">○ Čeká</span>`);
+        const fw = d.fw_version || (d.device_id === activeDeviceId ? state.fwVersion : "");
+        const verIp = [fw ? ("v" + fw) : "", d.ip || ""].filter(Boolean).join(" · ") || "—";
+        tr.innerHTML = `
+            <td><strong>${escapeHtml(d.label || d.device_id)}</strong><div style="font-size:.72rem;color:var(--muted)">${escapeHtml(d.device_id)}</div></td>
+            <td>${statusHtml}</td>
+            <td>${escapeHtml(d.city || "—")}</td>
+            <td style="font-family:ui-monospace,monospace;font-size:.78rem">${escapeHtml(verIp)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
 }
 
 async function switchDevice(devId) {
@@ -1066,15 +1267,81 @@ async function renameCurrentDevice() {
     }
 }
 
-async function loadFwManifest() {
+let latestManifest = null;
+
+function isNewerVer(remote, current) {
+    if (!remote || !current) return false;
+    const r = String(remote).split(".").map((n) => parseInt(n, 10) || 0);
+    const c = String(current).split(".").map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < 3; i++) {
+        if ((r[i] || 0) !== (c[i] || 0)) return (r[i] || 0) > (c[i] || 0);
+    }
+    return false;
+}
+
+function updateFwComparison() {
+    const badge = document.getElementById("fw-sum-badge");
+    const box = document.getElementById("fw-latest-box");
+    const cmp = document.getElementById("fw-compare-stat");
+    const btn = document.getElementById("btn-ota-main");
+    const lat = latestManifest?.version || "";
+    const cur = state?.fwVersion || "";
+    if (!lat) return;
+
+    const newer = cur ? isNewerVer(lat, cur) : false;
+    if (badge) {
+        badge.classList.remove("hidden", "up", "avail");
+        if (newer) {
+            badge.classList.add("avail");
+            badge.textContent = `🔔 Dostupná v${lat}`;
+        } else if (cur) {
+            badge.classList.add("up");
+            badge.textContent = `✓ Aktuální (v${cur})`;
+        } else {
+            badge.classList.add("hidden");
+        }
+    }
+    if (box) box.classList.toggle("has-update", newer);
+    if (cmp) {
+        cmp.className = "fw-status " + (newer ? "" : "ok");
+        cmp.style.color = newer ? "var(--warn)" : "";
+        cmp.textContent = newer
+            ? `K dispozici nová verze v${lat} (aktuálně v${cur})`
+            : (cur ? "Displej má nejnovější firmware ✓" : "Připraveno ke stažení");
+    }
+    if (btn) {
+        btn.textContent = newer ? `🚀 Aktualizovat na v${lat}` : "🚀 Zkontrolovat & aktualizovat";
+    }
+}
+
+async function loadFwManifest(manual = false) {
     try {
         const r = await fetch("/displej/fw/manifest.json?t=" + Date.now());
         if (!r.ok) return;
         const m = await r.json();
+        latestManifest = m;
         const el = document.getElementById("fw-latest");
         if (el) el.textContent = m.version ? ("v" + m.version) : "—";
+        const sz = document.getElementById("fw-size");
+        if (sz) {
+            if (m.size > 0) {
+                sz.textContent = (m.size / (1024 * 1024)).toFixed(2).replace(".", ",") + " MB";
+                sz.style.display = "inline-block";
+            } else {
+                sz.style.display = "none";
+            }
+        }
         const notes = document.getElementById("fw-notes");
-        if (notes && m.notes) notes.textContent = "Novinky: " + m.notes;
+        if (notes) {
+            if (m.notes) {
+                notes.innerHTML = `<strong>Co je nového ve v${escapeHtml(m.version || "")}:</strong> ${escapeHtml(m.notes)}`;
+                notes.classList.remove("hidden");
+            } else {
+                notes.classList.add("hidden");
+            }
+        }
+        updateFwComparison();
+        if (manual) toast("Manifest aktualizován (v" + (m.version || "?") + ")");
     } catch (_) {}
 }
 
@@ -1083,9 +1350,9 @@ function saveAutoUpdate() {
     sendCmd("config", { autoUpdate }, autoUpdate ? "Auto-aktualizace zapnuta" : "Auto-aktualizace vypnuta");
 }
 
-function triggerCloudOta(force, customOnly) {
+function triggerCloudOta(force) {
     const url = document.getElementById("in-ota-url").value.trim();
-    const label = url ? "z vlastní URL" : (force ? "vynuceně z manifest.json" : "podle manifest.json");
+    const label = url ? "z vlastní URL" : (force ? "přeinstalací z manifest.json" : "podle manifest.json");
     if (!confirm(`Spustit vzdálenou aktualizaci displeje (${activeDeviceId}) ${label}?`)) return;
     sendCmd("ota", { url, force: !!force }, "🚀 Příkaz OTA odeslán — sleduj průběh na displeji!");
 }
