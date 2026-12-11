@@ -1,6 +1,6 @@
 {
-  "version": "2.6",
-  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.6.bin",
-  "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.5.bin",
-  "notes": "Oprava problikávání noční obrazovky"
+  "version": "2.7",
+  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.7.bin",
+  "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.7.bin",
+  "notes": "Odstraněn Meteoradar, +9.4 KB volné RAM, 16 KB stack, stabilní původní časování displeje"
 }
