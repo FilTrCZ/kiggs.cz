@@ -831,7 +831,7 @@ function renderUI(fillForms) {
 
     if (remoteData?.last_seen_at && remoteData?.server_now) {
         const ageSec = (new Date(remoteData.server_now) - new Date(remoteData.last_seen_at)) / 1000;
-        const isOnline = ageSec <= 45;
+        const isOnline = ageSec <= 90;
         connPill.className = "pill " + (isOnline ? "online" : "offline");
         const nightTag = state.nightActive ? " · NOC" : "";
         connText.textContent = (isOnline ? "Online" : "Offline") + ` (${formatAgeSec(ageSec)})${nightTag}`;
@@ -1008,7 +1008,7 @@ async function loadDeviceList() {
             const opt = document.createElement("option");
             opt.value = d.device_id;
             const ageSec = d.last_seen_at ? (srvNow - new Date(d.last_seen_at)) / 1000 : 999999;
-            const dot = ageSec <= 45 ? "🟢" : (d.last_seen_at ? "🔴" : "⚪");
+            const dot = ageSec <= 90 ? "🟢" : (d.last_seen_at ? "🔴" : "⚪");
             const city = d.city ? ` · ${d.city}` : "";
             opt.textContent = `${dot} ${d.label || d.device_id}${city} (${d.device_id})`;
             if (d.device_id === activeDeviceId) found = true;

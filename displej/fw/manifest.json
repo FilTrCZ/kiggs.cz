@@ -1,7 +1,7 @@
 {
-  "version": "2.9",
-  "size": 1495008,
-  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.9.bin",
-  "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.9.bin",
-  "notes": "Opraveno problikávání nočního režimu (getLocalTimeFast), barevná noční Polární záře, procenta při OTA a verze FW při startu"
+  "version": "2.10",
+  "size": 1494992,
+  "esp32": "https://kiggs.cz/displej/fw/matrix-esp32-2.10.bin",
+  "esp32s3": "https://kiggs.cz/displej/fw/matrix-esp32s3-2.10.bin",
+  "notes": "Čitelný startovací nápis Verze 2.10, nativní jas 5 + jasná dvojtečka u červených nočních hodin, Online status v noci na kiggs.cz"
 }
