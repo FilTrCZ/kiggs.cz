@@ -712,7 +712,7 @@ h2 { font-size: 1.08rem; }
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                 <div>
                     <h2>📊 Návštěvnost webu</h2>
-                    <p class="sub" style="margin-top:4px;">Anonymní počítadlo bez cookies a IP adres (max. 1 návštěva na stránku za den, ignoruje boty).</p>
+                    <p class="sub" style="margin-top:4px;">Anonymní počítadlo bez cookies a IP adres (1 unikátní návštěva webu za den, ignoruje boty) + samostatný rozpad po podstránkách.</p>
                 </div>
                 <button type="button" class="btn sm" id="refresh-visits-btn">🔄 Obnovit</button>
             </div>
@@ -1092,7 +1092,7 @@ function buildLocalVisitStats() {
         daySet30.add(k);
         if (i < 7) daySet7.add(k);
         if (i < 14) {
-            const sumDay = Object.values(store[k] || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+            const sumDay = Number((store[k] && store[k].site) || 0);
             daily.push({ day: k, visits: sumDay });
         }
     }
@@ -1102,11 +1102,12 @@ function buildLocalVisitStats() {
     Object.entries(store).forEach(([dayKey, pagesObj]) => {
         Object.entries(pagesObj || {}).forEach(([pg, cnt]) => {
             const n = Number(cnt) || 0;
-            total += n;
-            if (dayKey === todayKey) todaySum += n;
-            if (daySet7.has(dayKey)) w7 += n;
-            if (daySet30.has(dayKey)) w30 += n;
-            if (pageTotals[pg]) {
+            if (pg === "site") {
+                total += n;
+                if (dayKey === todayKey) todaySum += n;
+                if (daySet7.has(dayKey)) w7 += n;
+                if (daySet30.has(dayKey)) w30 += n;
+            } else if (pageTotals[pg]) {
                 pageTotals[pg].t += n;
                 if (dayKey === todayKey) pageTotals[pg].d += n;
                 if (daySet7.has(dayKey)) pageTotals[pg].w += n;
