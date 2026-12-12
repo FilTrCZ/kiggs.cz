@@ -8,6 +8,10 @@
     const BANNER_CACHE_KEY = "kiggs_banner_cache_v1";
     const BANNER_LOCAL_KEY = "kiggs_banner_local_v1";
     const BANNER_DISMISS_KEY = "kiggs_banner_dismissed_v1";
+    const VISITS_SEEN_KEY = "kiggs_visit_seen_v1";
+    const VISITS_CACHE_KEY = "kiggs_visits_cache_v1";
+    const VISITS_LOCAL_KEY = "kiggs_visits_local_v1";
+    const VISITS_LOCAL_PUBLIC_KEY = "kiggs_visits_local_public_v1";
     const LANG_KEY = "kiggs_lang";
 
     /* ========================================================================
@@ -375,12 +379,197 @@
     }
 
     /* ========================================================================
-       3. SYNCHRONIZACE ZE SERVERU / LOKÁLNÍHO REŽIMU
+       3. ANONYMNÍ POČÍTADLO NÁVŠTĚV (KiggsVisits — bez cookies, 1×/den/stránku)
+       ======================================================================== */
+    let visitsState = { show: false, total: null };
+
+    function readVisitsCached() {
+        try {
+            const raw = localStorage.getItem(VISITS_CACHE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function writeVisitsCached(obj) {
+        try { localStorage.setItem(VISITS_CACHE_KEY, JSON.stringify(obj)); } catch {}
+    }
+
+    function getLocalDateKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+    }
+
+    function detectVisitPage() {
+        if (isAdminPage()) return null;
+        try {
+            const p = (window.location.pathname || "/").toLowerCase();
+            if (p.includes("404.html") || p.includes("offline.html")) return null;
+            if (p.endsWith("/lov/soukromi.html") || p.endsWith("soukromi.html")) return "privacy";
+            if (p.includes("/lov/") || p.endsWith("/lov")) return "lov";
+            if (p.endsWith("/secret.html") || p.endsWith("secret.html")) return "secret";
+            if (p === "/" || p.endsWith("/index.html") || p === "") return "home";
+        } catch {}
+        return null;
+    }
+
+    function isLikelyBot() {
+        try {
+            if (navigator.webdriver) return true;
+            const ua = navigator.userAgent || "";
+            return /bot|crawl|spider|slurp|mediapartners|headless|lighthouse|pingdom|uptimerobot|facebookexternalhit|telegrambot|whatsapp/i.test(ua);
+        } catch {
+            return false;
+        }
+    }
+
+    function hasSeenPageToday(page) {
+        const today = getLocalDateKey();
+        try {
+            const raw = localStorage.getItem(VISITS_SEEN_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.date === today && parsed.pages && parsed.pages[page]) return true;
+            }
+        } catch {}
+        try {
+            if (sessionStorage.getItem(`${VISITS_SEEN_KEY}_${page}`) === today) return true;
+        } catch {}
+        return false;
+    }
+
+    function markSeenPageToday(page) {
+        const today = getLocalDateKey();
+        try {
+            let obj = { date: today, pages: {} };
+            const raw = localStorage.getItem(VISITS_SEEN_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.date === today && parsed.pages && typeof parsed.pages === "object") {
+                    obj = parsed;
+                }
+            }
+            obj.pages[page] = 1;
+            localStorage.setItem(VISITS_SEEN_KEY, JSON.stringify(obj));
+        } catch {}
+        try { sessionStorage.setItem(`${VISITS_SEEN_KEY}_${page}`, today); } catch {}
+    }
+
+    function formatVisitsText(count) {
+        const n = Math.max(0, Math.round(Number(count) || 0));
+        const lang = getCurrentLang();
+        const numStr = n.toLocaleString(lang === "en" ? "en-US" : "cs-CZ");
+        if (lang === "en") {
+            return `${numStr} ${n === 1 ? "visit" : "visits"}`;
+        }
+        const word = n === 1 ? "návštěva" : (n >= 2 && n <= 4 ? "návštěvy" : "návštěv");
+        return `${numStr} ${word}`;
+    }
+
+    function renderVisitsBadge() {
+        if (isAdminPage()) return;
+        const existing = document.getElementById("kiggs-visit-counter");
+        if (!visitsState || !visitsState.show || visitsState.total == null) {
+            if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+            return;
+        }
+
+        const homeFooter = document.getElementById("site-footer");
+        const lovFooter = document.querySelector(".lov-footer");
+        const host = homeFooter || lovFooter;
+        if (!host) return;
+
+        let span = existing;
+        if (!span) {
+            span = document.createElement("span");
+            span.id = "kiggs-visit-counter";
+            Object.assign(span.style, {
+                fontVariantNumeric: "tabular-nums",
+                opacity: "0.88"
+            });
+            if (homeFooter) {
+                homeFooter.appendChild(span);
+            } else {
+                const firstChild = lovFooter.firstElementChild;
+                if (firstChild && firstChild.nextSibling) {
+                    lovFooter.insertBefore(span, firstChild.nextSibling);
+                } else {
+                    lovFooter.appendChild(span);
+                }
+            }
+        }
+        span.textContent = homeFooter
+            ? `  •  ${formatVisitsText(visitsState.total)}`
+            : `• ${formatVisitsText(visitsState.total)}`;
+    }
+
+    function setVisitsState(payload, persist = true) {
+        if (!payload || typeof payload !== "object") return;
+        const show = Boolean(payload.show_visits_public ?? payload.show);
+        const rawTotal = payload.total_visits ?? payload.total;
+        const total = rawTotal != null && !Number.isNaN(Number(rawTotal)) ? Number(rawTotal) : null;
+        visitsState = { show, total };
+        if (persist) writeVisitsCached(visitsState);
+        renderVisitsBadge();
+    }
+
+    function trackPageVisit() {
+        const page = detectVisitPage();
+        if (!page || isLikelyBot()) return;
+        if (hasSeenPageToday(page)) return;
+
+        const cfg = window.KIGGS_LOV_CONFIG || {};
+        if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+            markSeenPageToday(page);
+            const url = `${cfg.SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/rpc/record_site_visit`;
+            const headers = {
+                "Content-Type": "application/json",
+                "apikey": cfg.SUPABASE_ANON_KEY
+            };
+            if (!cfg.SUPABASE_ANON_KEY.startsWith("sb_publishable_")) {
+                headers["Authorization"] = `Bearer ${cfg.SUPABASE_ANON_KEY}`;
+            }
+            fetch(url, {
+                method: "POST",
+                headers,
+                body: JSON.stringify({ p_page: page })
+            })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((data) => {
+                    if (data && data.ok) setVisitsState(data, true);
+                })
+                .catch(() => {});
+        } else {
+            markSeenPageToday(page);
+            try {
+                const today = getLocalDateKey();
+                const raw = localStorage.getItem(VISITS_LOCAL_KEY);
+                const store = raw ? JSON.parse(raw) : {};
+                if (!store[today]) store[today] = {};
+                store[today][page] = (Number(store[today][page]) || 0) + 1;
+                localStorage.setItem(VISITS_LOCAL_KEY, JSON.stringify(store));
+                let sum = 0;
+                Object.values(store).forEach((dayObj) => {
+                    Object.values(dayObj || {}).forEach((v) => { sum += Number(v) || 0; });
+                });
+                const isPub = localStorage.getItem(VISITS_LOCAL_PUBLIC_KEY) === "1";
+                setVisitsState({ show: isPub, total: sum }, true);
+            } catch {}
+        }
+    }
+
+    /* ========================================================================
+       4. SYNCHRONIZACE ZE SERVERU / LOKÁLNÍHO REŽIMU
        ======================================================================== */
     function applyFromStatusPayload(data) {
         if (!data || typeof data !== "object") return;
         if (typeof data.snow_enabled === "boolean") setSnow(data.snow_enabled, true);
         if (typeof data.banner_enabled === "boolean") setBanner(data, true);
+        if (typeof data.show_visits_public === "boolean") setVisitsState(data, true);
     }
 
     function syncFromServer() {
@@ -405,6 +594,14 @@
                 else if (localSnow === "0") setSnow(false, true);
                 const rawBanner = localStorage.getItem(BANNER_LOCAL_KEY);
                 if (rawBanner) setBanner(JSON.parse(rawBanner), true);
+                const isPub = localStorage.getItem(VISITS_LOCAL_PUBLIC_KEY) === "1";
+                const rawV = localStorage.getItem(VISITS_LOCAL_KEY);
+                let sum = 0;
+                if (rawV) {
+                    const st = JSON.parse(rawV);
+                    Object.values(st || {}).forEach((d) => Object.values(d || {}).forEach((v) => { sum += Number(v) || 0; }));
+                }
+                setVisitsState({ show: isPub, total: sum }, true);
             } catch {}
         }
     }
@@ -424,8 +621,11 @@
     // Okamžitá reakce na přepnutí CZ | EN na libovolné stránce
     document.addEventListener("click", (e) => {
         const btn = e.target && e.target.closest ? e.target.closest(".lang-btn") : null;
-        if (btn && bannerState) {
-            window.setTimeout(renderBanner, 0);
+        if (btn) {
+            window.setTimeout(() => {
+                if (bannerState) renderBanner();
+                renderVisitsBadge();
+            }, 0);
         }
     });
 
@@ -435,6 +635,16 @@
         bannerState = cachedBanner;
         renderBanner();
     }
+    const cachedVisits = readVisitsCached();
+    if (cachedVisits) {
+        visitsState = cachedVisits;
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", renderVisitsBadge, { once: true });
+        } else {
+            renderVisitsBadge();
+        }
+    }
+    trackPageVisit();
 
     window.KiggsSnow = {
         set: setSnow,
@@ -446,6 +656,11 @@
         set: setBanner,
         refresh: renderBanner,
         themes: BANNER_THEMES
+    };
+
+    window.KiggsVisits = {
+        set: setVisitsState,
+        refresh: renderVisitsBadge
     };
 
     window.KiggsSiteEffects = {
