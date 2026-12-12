@@ -520,11 +520,14 @@
     function trackPageVisit() {
         const page = detectVisitPage();
         if (!page || isLikelyBot()) return;
-        if (hasSeenPageToday(page)) return;
+        const needSite = !hasSeenPageToday("site");
+        const needPage = !hasSeenPageToday(page);
+        if (!needSite && !needPage) return;
 
         const cfg = window.KIGGS_LOV_CONFIG || {};
         if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
-            markSeenPageToday(page);
+            if (needSite) markSeenPageToday("site");
+            if (needPage) markSeenPageToday(page);
             const url = `${cfg.SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/rpc/record_site_visit`;
             const headers = {
                 "Content-Type": "application/json",
@@ -536,7 +539,7 @@
             fetch(url, {
                 method: "POST",
                 headers,
-                body: JSON.stringify({ p_page: page })
+                body: JSON.stringify({ p_page: page, p_count_site: needSite })
             })
                 .then((r) => (r.ok ? r.json() : null))
                 .then((data) => {
@@ -544,17 +547,19 @@
                 })
                 .catch(() => {});
         } else {
-            markSeenPageToday(page);
+            if (needSite) markSeenPageToday("site");
+            if (needPage) markSeenPageToday(page);
             try {
                 const today = getLocalDateKey();
                 const raw = localStorage.getItem(VISITS_LOCAL_KEY);
                 const store = raw ? JSON.parse(raw) : {};
                 if (!store[today]) store[today] = {};
-                store[today][page] = (Number(store[today][page]) || 0) + 1;
+                if (needPage) store[today][page] = (Number(store[today][page]) || 0) + 1;
+                if (needSite) store[today].site = (Number(store[today].site) || 0) + 1;
                 localStorage.setItem(VISITS_LOCAL_KEY, JSON.stringify(store));
                 let sum = 0;
                 Object.values(store).forEach((dayObj) => {
-                    Object.values(dayObj || {}).forEach((v) => { sum += Number(v) || 0; });
+                    sum += Number((dayObj && dayObj.site) || 0);
                 });
                 const isPub = localStorage.getItem(VISITS_LOCAL_PUBLIC_KEY) === "1";
                 setVisitsState({ show: isPub, total: sum }, true);
@@ -599,7 +604,7 @@
                 let sum = 0;
                 if (rawV) {
                     const st = JSON.parse(rawV);
-                    Object.values(st || {}).forEach((d) => Object.values(d || {}).forEach((v) => { sum += Number(v) || 0; }));
+                    Object.values(st || {}).forEach((d) => { sum += Number((d && d.site) || 0); });
                 }
                 setVisitsState({ show: isPub, total: sum }, true);
             } catch {}
