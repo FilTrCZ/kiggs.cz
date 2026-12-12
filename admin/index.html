@@ -502,6 +502,76 @@ h2 { font-size: 1.08rem; }
 .help-card h3 { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 0.96rem; color: var(--accent); }
 .help-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.55; }
 
+/* 14-day visits mini bar chart */
+.visit-chart-wrap {
+    padding: 14px 14px 10px;
+    border-radius: 14px;
+    background: rgba(6, 13, 24, 0.58);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.visit-chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+}
+
+.visit-chart {
+    display: grid;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 6px;
+    align-items: end;
+    height: 92px;
+    padding-top: 14px;
+}
+
+.visit-bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    height: 100%;
+    min-width: 0;
+}
+
+.visit-bar-track {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.visit-bar {
+    width: 100%;
+    max-width: 24px;
+    min-height: 4px;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, rgba(242, 211, 43, 0.92) 0%, rgba(242, 211, 43, 0.28) 100%);
+    box-shadow: 0 0 12px rgba(242, 211, 43, 0.16);
+    transition: height 0.35s ease, opacity 0.2s ease;
+}
+
+.visit-bar.is-zero {
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow: none;
+}
+
+.visit-bar-lbl {
+    font-size: 0.64rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
 .is-hidden { display: none !important; }
 
 @media (max-width: 720px) {
@@ -637,6 +707,58 @@ h2 { font-size: 1.08rem; }
             </div>
         </section>
 
+        <!-- VISIT STATISTICS -->
+        <section class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                    <h2>📊 Návštěvnost webu</h2>
+                    <p class="sub" style="margin-top:4px;">Anonymní počítadlo bez cookies a IP adres (max. 1 návštěva na stránku za den, ignoruje boty).</p>
+                </div>
+                <button type="button" class="btn sm" id="refresh-visits-btn">🔄 Obnovit</button>
+            </div>
+
+            <div class="status-bar">
+                <div>
+                    <div class="state-badge" id="visits-pub-badge">
+                        <span class="state-dot"></span>
+                        <span id="visits-pub-label">POČÍTADLO JE POUZE SOUKROMÉ</span>
+                    </div>
+                    <p class="sub" style="margin-top:4px;">Volitelně zobrazí nenápadný počet návštěv v patičce vedle <code>© 2026 KIGGS</code>.</p>
+                </div>
+                <button type="button" class="btn" id="toggle-visits-public-btn">👁️ Zobrazit v patičce</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-tile">
+                    <span class="stat-lbl">Dnes</span>
+                    <span class="stat-val green" id="v-today">0</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-lbl">Za 7 dní</span>
+                    <span class="stat-val ice" id="v-7d">0</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-lbl">Za 30 dní</span>
+                    <span class="stat-val" id="v-30d">0</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-lbl">Celkem</span>
+                    <span class="stat-val accent" id="v-total">0</span>
+                </div>
+            </div>
+
+            <div class="visit-chart-wrap">
+                <div class="visit-chart-head">
+                    <span>Posledních 14 dní</span>
+                    <span id="v-chart-peak">Max: 0 / den</span>
+                </div>
+                <div class="visit-chart" id="v-chart" aria-label="Graf návštěvnosti za posledních 14 dní"></div>
+            </div>
+
+            <div class="list" id="v-pages-list"></div>
+            <div class="msg" id="visits-msg"></div>
+        </section>
+
         <!-- CHRISTMAS SNOWFALL -->
         <section class="panel">
             <div>
@@ -758,6 +880,11 @@ h2 { font-size: 1.08rem; }
         </div>
 
         <div class="help-card">
+            <h3>📊 Návštěvnost webu</h3>
+            <p>Web počítá anonymní návštěvy (1× za den na každou stránku, bez cookies a IP adres). Přepínačem můžeš kdykoliv zapnout nebo vypnout nenápadný počet návštěv v patičce webu.</p>
+        </div>
+
+        <div class="help-card">
             <h3>🛡️ Administrátoři</h3>
             <p>Všichni administrátoři v seznamu mají přístup jak do centrálního Velína webu, tak do Velína Paw Trail. Sám sobě práva odebrat nemůžeš a ve Velínu musí vždy zůstat alespoň jeden administrátor.</p>
         </div>
@@ -777,12 +904,15 @@ const sb = IS_ONLINE ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABA
 const LOCAL_SNOW_KEY = "kiggs_snow_local_enabled";
 const LOCAL_BANNER_KEY = "kiggs_banner_local_v1";
 const LOCAL_TRAIL_KEY = "kiggs_trail_local_enabled";
+const LOCAL_VISITS_KEY = "kiggs_visits_local_v1";
+const LOCAL_VISITS_PUB_KEY = "kiggs_visits_local_public_v1";
 
 let localMode = false;
 let currentAdminEmail = "";
 let snowEnabled = false;
 let bannerEnabled = false;
 let bannerStyle = "gold";
+let visitsPublic = false;
 
 function showMsg(elId, text, type) {
     const el = document.getElementById(elId);
@@ -875,6 +1005,128 @@ function renderBannerUI(data) {
     if (window.KiggsBanner) window.KiggsBanner.set(data || { banner_enabled: false }, true);
 }
 
+const VISIT_PAGE_META = {
+    home: { label: "🌐 Hlavní web (kiggs.cz)", sub: "/" },
+    lov: { label: "🐾 Paw Trail", sub: "/lov/" },
+    secret: { label: "🤫 Tajná zóna", sub: "/secret.html" },
+    privacy: { label: "🛡️ Zásady soukromí", sub: "/lov/soukromi.html" }
+};
+
+function renderVisitsPublicToggle(isPublic, totalForCache) {
+    visitsPublic = Boolean(isPublic);
+    const badge = document.getElementById("visits-pub-badge");
+    const label = document.getElementById("visits-pub-label");
+    const btn = document.getElementById("toggle-visits-public-btn");
+
+    badge.classList.toggle("is-live", visitsPublic);
+    label.textContent = visitsPublic ? "👁️ VEŘEJNÉ V PATIČCE WEBU" : "POČÍTADLO JE POUZE SOUKROMÉ";
+    btn.textContent = visitsPublic ? "🔒 Skrýt z patičky" : "👁️ Zobrazit v patičce";
+    btn.className = visitsPublic ? "btn danger" : "btn primary";
+
+    if (window.KiggsVisits && totalForCache != null) {
+        window.KiggsVisits.set({ show: visitsPublic, total: totalForCache }, true);
+    }
+}
+
+function renderVisitsStats(stats) {
+    const s = stats || {};
+    const fmt = (n) => (Number(n) || 0).toLocaleString("cs-CZ");
+    document.getElementById("v-today").textContent = fmt(s.today);
+    document.getElementById("v-7d").textContent = fmt(s.last_7d);
+    document.getElementById("v-30d").textContent = fmt(s.last_30d);
+    document.getElementById("v-total").textContent = fmt(s.total);
+    renderVisitsPublicToggle(Boolean(s.show_visits_public), Number(s.total) || 0);
+
+    // 14-day mini bar chart
+    const daily = Array.isArray(s.daily) ? s.daily : [];
+    const maxVal = daily.reduce((m, d) => Math.max(m, Number(d.visits) || 0), 0);
+    document.getElementById("v-chart-peak").textContent = `Max: ${fmt(maxVal)} / den`;
+    const chartEl = document.getElementById("v-chart");
+    chartEl.innerHTML = daily.map((d) => {
+        const val = Number(d.visits) || 0;
+        const pct = maxVal > 0 ? Math.max(val > 0 ? 12 : 4, Math.round((val / maxVal) * 100)) : 4;
+        const parts = String(d.day || "").split("-");
+        const shortLbl = parts.length === 3 ? `${Number(parts[2])}.${Number(parts[1])}.` : "";
+        const tip = `${shortLbl} — ${fmt(val)} návštěv`;
+        return `
+            <div class="visit-bar-col" title="${escapeHtml(tip)}">
+                <div class="visit-bar-track">
+                    <div class="visit-bar${val === 0 ? " is-zero" : ""}" style="height:${pct}%"></div>
+                </div>
+                <span class="visit-bar-lbl">${escapeHtml(parts.length === 3 ? String(Number(parts[2])) : "")}</span>
+            </div>
+        `;
+    }).join("");
+
+    // Breakdown by page
+    const pages = Array.isArray(s.by_page) ? s.by_page : [];
+    const listEl = document.getElementById("v-pages-list");
+    listEl.innerHTML = pages.map((row) => {
+        const meta = VISIT_PAGE_META[row.page] || { label: row.page, sub: "" };
+        return `
+            <div class="item-row">
+                <div>
+                    <div class="item-title">${escapeHtml(meta.label)}</div>
+                    <div class="item-meta">Dnes: ${fmt(row.today)} • Za 7 dní: ${fmt(row.last_7d)}${meta.sub ? ` • ${escapeHtml(meta.sub)}` : ""}</div>
+                </div>
+                <span class="chip gold">${fmt(row.total)} celkem</span>
+            </div>
+        `;
+    }).join("");
+}
+
+function buildLocalVisitStats() {
+    let store = {};
+    try { store = JSON.parse(localStorage.getItem(LOCAL_VISITS_KEY) || "{}") || {}; } catch {}
+    const isPub = localStorage.getItem(LOCAL_VISITS_PUB_KEY) === "1";
+
+    const fmtDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const today = new Date();
+    const todayKey = fmtDate(today);
+    const daySet7 = new Set();
+    const daySet30 = new Set();
+    const daily = [];
+    for (let i = 29; i >= 0; i--) {
+        const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        const k = fmtDate(dt);
+        daySet30.add(k);
+        if (i < 7) daySet7.add(k);
+        if (i < 14) {
+            const sumDay = Object.values(store[k] || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+            daily.push({ day: k, visits: sumDay });
+        }
+    }
+
+    const pageTotals = { home: { t: 0, d: 0, w: 0 }, lov: { t: 0, d: 0, w: 0 }, secret: { t: 0, d: 0, w: 0 }, privacy: { t: 0, d: 0, w: 0 } };
+    let total = 0, todaySum = 0, w7 = 0, w30 = 0;
+    Object.entries(store).forEach(([dayKey, pagesObj]) => {
+        Object.entries(pagesObj || {}).forEach(([pg, cnt]) => {
+            const n = Number(cnt) || 0;
+            total += n;
+            if (dayKey === todayKey) todaySum += n;
+            if (daySet7.has(dayKey)) w7 += n;
+            if (daySet30.has(dayKey)) w30 += n;
+            if (pageTotals[pg]) {
+                pageTotals[pg].t += n;
+                if (dayKey === todayKey) pageTotals[pg].d += n;
+                if (daySet7.has(dayKey)) pageTotals[pg].w += n;
+            }
+        });
+    });
+
+    return {
+        show_visits_public: isPub,
+        total,
+        today: todaySum,
+        last_7d: w7,
+        last_30d: w30,
+        daily,
+        by_page: ["home", "lov", "secret", "privacy"].map((pg) => ({
+            page: pg, total: pageTotals[pg].t, today: pageTotals[pg].d, last_7d: pageTotals[pg].w
+        }))
+    };
+}
+
 function renderAdminsList(admins) {
     const listEl = document.getElementById("admins-list");
     const counter = document.getElementById("admins-counter");
@@ -939,6 +1191,7 @@ async function loadDashboard() {
 
         renderSnowUI(snowOn);
         renderBannerUI(bannerData);
+        renderVisitsStats(buildLocalVisitStats());
         renderAdminsList([]);
         return;
     }
@@ -965,14 +1218,26 @@ async function loadDashboard() {
     renderSnowUI(Boolean(info.snow_enabled));
     renderBannerUI(info);
 
-    try {
-        const admins = await sbAdminRpc("admin_list_admins");
-        renderAdminsList(admins);
-    } catch {
+    const [adminsRes, visitsRes] = await Promise.all([
+        sbAdminRpc("admin_list_admins").catch(() => null),
+        sbAdminRpc("admin_get_visit_stats").catch(() => null)
+    ]);
+
+    if (adminsRes) {
+        renderAdminsList(adminsRes);
+    } else {
         renderAdminsList([]);
         if (typeof info.admins_count === "number") {
             document.getElementById("ov-admins").textContent = String(info.admins_count);
         }
+    }
+
+    if (visitsRes && visitsRes.ok) {
+        renderVisitsStats(visitsRes);
+    } else {
+        renderVisitsPublicToggle(Boolean(info.show_visits_public), Number(info.visits_total) || 0);
+        document.getElementById("v-total").textContent = (Number(info.visits_total) || 0).toLocaleString("cs-CZ");
+        document.getElementById("v-today").textContent = (Number(info.visits_today) || 0).toLocaleString("cs-CZ");
     }
 }
 
@@ -1042,6 +1307,41 @@ document.getElementById("help-close-top").addEventListener("click", () => helpBa
 document.getElementById("help-close-bottom").addEventListener("click", () => helpBackdrop.classList.remove("is-open"));
 helpBackdrop.addEventListener("click", (e) => { if (e.target === helpBackdrop) helpBackdrop.classList.remove("is-open"); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") helpBackdrop.classList.remove("is-open"); });
+
+/* Visits controls */
+document.getElementById("refresh-visits-btn").addEventListener("click", async () => {
+    showMsg("visits-msg", "Načítám aktuální statistiky…");
+    try {
+        if (localMode) {
+            renderVisitsStats(buildLocalVisitStats());
+            showMsg("visits-msg", "✓ Statistiky obnoveny (lokální režim).", "ok");
+        } else {
+            const res = await sbAdminRpc("admin_get_visit_stats");
+            if (res && res.ok) renderVisitsStats(res);
+            showMsg("visits-msg", "✓ Statistiky návštěvnosti obnoveny.", "ok");
+        }
+    } catch (err) {
+        showMsg("visits-msg", err.message || "Nepodařilo se načíst statistiky (spustil jsi SQL aktualizaci?).", "err");
+    }
+});
+
+document.getElementById("toggle-visits-public-btn").addEventListener("click", async () => {
+    const next = !visitsPublic;
+    showMsg("visits-msg", "Ukládám nastavení viditelnosti…");
+    try {
+        if (localMode) {
+            localStorage.setItem(LOCAL_VISITS_PUB_KEY, next ? "1" : "0");
+            renderVisitsStats(buildLocalVisitStats());
+            showMsg("visits-msg", next ? "👁️ Počítadlo je lokálně viditelné v patičce." : "🔒 Počítadlo je skryté z patičky.", "ok");
+        } else {
+            const res = await sbAdminRpc("admin_set_visits_public", { p_show: next });
+            renderVisitsPublicToggle(res && res.show_visits_public, res && res.total_visits);
+            showMsg("visits-msg", res && res.show_visits_public ? "👁️ Nenápadné počítadlo je teď viditelné v patičce webu!" : "🔒 Počítadlo je skryté (měří se dál soukromě ve Velínu).", "ok");
+        }
+    } catch (err) {
+        showMsg("visits-msg", err.message || "Nepodařilo se uložit nastavení.", "err");
+    }
+});
 
 /* Snow toggle */
 document.getElementById("toggle-snow-btn").addEventListener("click", async () => {
